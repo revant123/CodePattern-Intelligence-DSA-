@@ -1,7 +1,11 @@
-import { Link } from 'react-router';
+import { useRef } from 'react';
+import { Link, useNavigate } from 'react-router';
 import { BookCheck, CircleCheck, Flame, Layers, ListTodo, RotateCcw, Trophy } from 'lucide-react';
 import { useApi } from '../api.js';
 import { day, EmptyState, LEVEL, Load, LoadingSkeleton, localToday, Page, plural, ProgressBar, Section, StatCard } from '../components/ui.jsx';
+import { dailyLine } from '../daily.js';
+import { byslug } from './landing.jsx';
+import { Tornado } from '../components/tornado.jsx';
 import { RevisionList } from '../components/revision.jsx';
 
 const TONE = { EASY: 'bg-good', MEDIUM: 'bg-warn', HARD: 'bg-bad' };
@@ -16,8 +20,10 @@ function Activity({ title, note, days, action }) {
 }
 
 export function Dashboard({ user }) {
-  const stats = useApi('/stats'), revisions = useApi('/revisions'), topics = useApi('/topics');
-  return <Page title="Dashboard"><Load of={stats}>{s => { const tracked = s.difficulty.reduce((a, d) => a + d.total, 0); return <>
+  const stats = useApi('/stats'), revisions = useApi('/revisions'), topics = useApi('/topics'), companies = useApi('/companies', { fixed: true }), go = useNavigate(), words = useRef();
+  return <Page title="Dashboard">
+    <section aria-label="Words for today" className="panel relative mb-6 grid h-64 place-items-center overflow-hidden sm:h-72"><Tornado copies={3} names={byslug(companies.data)} clear={words} onPick={s => go(`/companies/${s}`)} />
+      <div ref={words} className="pointer-events-none relative px-6 text-center"><p className="text-3xl font-bold tracking-tight text-balance sm:text-5xl">{dailyLine()}</p><p className="mt-3 text-sm text-mute">Click a logo to open that company</p></div></section><Load of={stats}>{s => { const tracked = s.difficulty.reduce((a, d) => a + d.total, 0); return <>
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4"><div><p className="text-2xl font-semibold tracking-tight">Welcome back, {user.name.split(' ')[0]}</p>
       <p className="text-mute">{day(localToday(), { weekday: 'long', day: 'numeric', month: 'long' })}. {tracked ? `You have solved ${s.completed} of the ${plural(tracked, 'question')} you are tracking.` : 'Add your first question to get started.'}</p></div>
       <div className="flex flex-wrap gap-2"><Link className="btn" to="/planner">Plan revisions</Link><Link className="btn btn-main" to="/patterns">Find questions</Link></div></div>

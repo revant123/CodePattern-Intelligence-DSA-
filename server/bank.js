@@ -8,12 +8,24 @@ export const STATUSES = ['not_started', 'attempted', 'solved', 'needs_revision',
 const PRIORITY = `CASE WHEN q.company_count >= 10 THEN 'high' WHEN q.company_count >= 3 THEN 'medium' ELSE 'low' END`;
 const HARDNESS = `CASE q.difficulty WHEN 'EASY' THEN 1 WHEN 'MEDIUM' THEN 2 ELSE 3 END`;
 const PAGE = 30;
+const COMPANIES = `SELECT c.name, c.slug, count(DISTINCT question_id)::int questions
+  FROM companies c LEFT JOIN company_questions cq ON cq.company_id = c.id GROUP BY c.id ORDER BY questions DESC, c.name`;
 export const bank = Router();
 
-bank.get('/companies', async (req, res) => {
-  res.json(await rows(`SELECT c.name, c.slug, count(DISTINCT question_id)::int questions
-    FROM companies c LEFT JOIN company_questions cq ON cq.company_id = c.id GROUP BY c.id ORDER BY questions DESC, c.name`));
+// Public: dataset facts for the landing page, never user data
+export const showcase = Router();
+showcase.use((req, res, next) => { res.set('Cache-Control', 'public, max-age=3600'); next(); });
+showcase.get('/', async (req, res) => {
+  const [companies, top] = await Promise.all([rows(COMPANIES), rows('SELECT title, difficulty, company_count FROM questions ORDER BY company_count DESC, title LIMIT 8')]);
+  res.json({ companies, top });
 });
+showcase.get('/:slug', async (req, res) => {
+  res.json(await rows(`SELECT q.title, q.difficulty, cq.frequency_score AS frequency FROM company_questions cq
+    JOIN companies c ON c.id = cq.company_id JOIN questions q ON q.id = cq.question_id
+    WHERE c.slug = $1 AND cq.appearance_period = 'all' ORDER BY frequency DESC, q.company_count DESC, q.title LIMIT 5`, [req.params.slug]));
+});
+
+bank.get('/companies', async (req, res) => res.json(await rows(COMPANIES)));
 
 // Patterns with question counts and the user's solved counts, optionally for one company
 bank.get('/topics', async (req, res) => {

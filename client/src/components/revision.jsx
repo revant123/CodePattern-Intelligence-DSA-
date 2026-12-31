@@ -46,15 +46,19 @@ export function RevisionCard({ r, today }) {
 export const RevisionList = ({ items, today }) => <ul className="panel divide-y divide-line">{items.map(r => <RevisionCard key={r.id} r={r} today={today} />)}</ul>;
 
 export function RevisionCalendar({ data }) {
-  const [start, setStart] = useState(data.week), o = useOverlay(), days = Array.from({ length: 7 }, (_, i) => addDays(start, i));
+  const [start, setStart] = useState(data.week), [drag, setDrag] = useState(null), [over, setOver] = useState(null), act = useAction(), o = useOverlay(), days = Array.from({ length: 7 }, (_, i) => addDays(start, i));
+  const can = d => drag && d >= data.today && d !== drag.date;
+  const drop = d => { const r = drag; setDrag(null); setOver(null); act('PUT', `/questions/${r.question_id}/revision`, { date: d, priority: r.priority, notes: r.notes }, `Moved to ${day(d, { weekday: 'long', day: 'numeric', month: 'short' })}`); };
   return <section aria-label="Weekly calendar" className="panel mb-6">
     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line p-3 pl-4"><h2>{day(start)} to {full(days[6])}</h2><div className="flex items-center gap-1">
       {start !== data.week && <button className="btn" onClick={() => setStart(data.week)}>This week</button>}
       <button className="btn-icon" aria-label="Previous week" onClick={() => setStart(addDays(start, -7))}><ChevronLeft size={18} /></button><button className="btn-icon" aria-label="Next week" onClick={() => setStart(addDays(start, 7))}><ChevronRight size={18} /></button></div></div>
-    <ol className="grid divide-line max-lg:divide-y lg:grid-cols-7 lg:divide-x">{days.map(d => <li key={d} className={`min-w-0 p-2 max-lg:flex max-lg:gap-3 lg:min-h-40 ${d === data.today ? 'bg-accent/5' : ''}`}>
+    <ol className="grid divide-line max-lg:divide-y lg:grid-cols-7 lg:divide-x">{days.map(d => <li key={d} onDragOver={e => { if (can(d)) { e.preventDefault(); setOver(d); } }} onDragLeave={() => setOver(null)} onDrop={e => { e.preventDefault(); if (can(d)) drop(d); }}
+      className={`min-w-0 p-2 transition-colors max-lg:flex max-lg:gap-3 lg:min-h-40 ${over === d ? 'bg-accent/20' : d === data.today ? 'bg-accent/5' : ''} ${drag && d < data.today ? 'opacity-40' : ''}`}>
       <p className={`mb-2 px-1 text-sm max-lg:w-16 max-lg:shrink-0 ${d === data.today ? 'font-semibold text-accent' : 'text-mute'}`}>{day(d, { weekday: 'short' })} {day(d, { day: 'numeric' })}</p>
       <div className="min-w-0 flex-1 space-y-1.5">
-        {data.pending.filter(x => x.date === d).map(x => <button key={x.id} onClick={() => o.question(x.question_id, x.title)}
-          className={`block w-full rounded-lg border bg-raised px-2 py-1.5 text-left text-sm leading-snug transition-colors hover:border-accent ${d < data.today ? 'border-warn/60' : 'border-line'}`}>{x.title}</button>)}
-        {data.completed.filter(x => x.date === d).map(x => <button key={x.id} onClick={() => o.question(x.question_id, x.title)} className="flex w-full gap-1.5 px-2 py-1 text-left text-sm leading-snug text-mute hover:text-ink"><Check size={15} className="mt-0.5 shrink-0 text-good" aria-label="Completed" />{x.title}</button>)}</div></li>)}</ol></section>;
+        {data.pending.filter(x => x.date === d).map(x => <button key={x.id} draggable onDragStart={e => { e.dataTransfer.setData('text/plain', x.title); e.dataTransfer.effectAllowed = 'move'; setDrag(x); }} onDragEnd={() => { setDrag(null); setOver(null); }} onClick={() => o.question(x.question_id, x.title)}
+          className={`block w-full cursor-grab active:cursor-grabbing rounded-lg border bg-raised px-2 py-1.5 text-left text-sm leading-snug transition-colors hover:border-accent ${d < data.today ? 'border-warn/60' : 'border-line'}`}>{x.title}</button>)}
+        {data.completed.filter(x => x.date === d).map(x => <button key={x.id} onClick={() => o.question(x.question_id, x.title)} className="flex w-full gap-1.5 px-2 py-1 text-left text-sm leading-snug text-mute hover:text-ink"><Check size={15} className="mt-0.5 shrink-0 text-good" aria-label="Completed" />{x.title}</button>)}</div></li>)}</ol>
+    <p className="border-t border-line px-4 py-2 text-sm text-mute max-lg:hidden">Drag a question to another day, or select it to reschedule.</p></section>;
 }

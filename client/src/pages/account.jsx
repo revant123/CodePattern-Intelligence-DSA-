@@ -1,31 +1,34 @@
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { api, useApi } from '../api.js';
+import { Tornado } from '../components/tornado.jsx';
+import { Logo } from './landing.jsx';
 import { full, Label, Load, Page, plural, useAction, useToast } from '../components/ui.jsx';
 
 function Form({ title, note, fields, button, onSubmit, children }) {
-  const [busy, setBusy] = useState(false), [error, setError] = useState('');
+  const [busy, setBusy] = useState(false), [error, setError] = useState(''), wide = matchMedia('(min-width: 64rem)').matches;
   const submit = async e => {
     e.preventDefault(); setBusy(true); setError('');
     try { await onSubmit(Object.fromEntries(new FormData(e.currentTarget))); } catch (x) { setError(x.message); }
     setBusy(false);
   };
-  return <main className="grid min-h-svh place-items-center p-4"><div className="w-full max-w-sm">
-    <p className="mb-8 font-semibold text-accent">CodePattern Intelligence</p><h1>{title}</h1>{note && <p className="mt-1 text-mute">{note}</p>}
+  return <div className="grid min-h-svh lg:grid-cols-2"><main className="grid place-items-center p-4"><div className="w-full max-w-sm">
+    <Link to="/" className="mb-8 flex w-fit items-center gap-2.5 font-semibold"><Logo />CodePattern Intelligence</Link><h1>{title}</h1>{note && <p className="mt-1 text-mute">{note}</p>}
     <form onSubmit={submit} className="mt-6 space-y-4">{fields.map(({ label, ...f }) => <Label key={f.name} text={label}><input className="field" required {...f} /></Label>)}
       {error && <p role="alert" className="text-sm text-bad">{error}</p>}
       <button className="btn btn-main h-10 w-full" disabled={busy}>{busy ? 'Please wait' : button}</button></form>
-    <div className="mt-5 space-y-2 text-sm text-mute">{children}</div></div></main>;
+    <div className="mt-5 space-y-2 text-sm text-mute">{children}</div></div></main>
+    {wide && <aside className="relative overflow-hidden border-l border-line bg-side"><Tornado /></aside>}</div>;
 }
 const EMAIL = { name: 'email', label: 'Email', type: 'email', autoComplete: 'email' };
 const NEW = { name: 'password', label: 'Password (at least 8 characters)', type: 'password', minLength: 8, maxLength: 200, autoComplete: 'new-password' };
 
 export const Login = ({ onUser }) => <Form title="Log in" button="Log in" fields={[EMAIL, { ...NEW, label: 'Password', minLength: undefined, autoComplete: 'current-password' }]}
   onSubmit={async f => onUser(await api('POST', '/auth/login', f))}>
-  <p><Link className="link" to="/forgot">Forgot your password?</Link></p><p>New here? <Link className="link" to="/signup">Create an account</Link></p></Form>;
+  <p><Link className="link" to="/forgot">Forgot your password?</Link></p><p>New here? <Link className="link" to={'/signup' + location.search}>Create an account</Link></p></Form>;
 export const Signup = ({ onUser }) => <Form title="Create your account" note="Track DSA and SQL practice by pattern and company." button="Create account"
   fields={[{ name: 'name', label: 'Name', maxLength: 80, autoComplete: 'name' }, EMAIL, NEW]} onSubmit={async f => onUser(await api('POST', '/auth/signup', f))}>
-  <p>Already have an account? <Link className="link" to="/login">Log in</Link></p></Form>;
+  <p>Already have an account? <Link className="link" to={'/login' + location.search}>Log in</Link></p></Form>;
 export function Forgot() {
   const [sent, setSent] = useState(false);
   return <Form title="Reset your password" note={sent ? 'If that email has an account, a reset link is on its way. It works for one hour.' : 'Enter your email to get a reset link.'} button={sent ? 'Send again' : 'Send reset link'}

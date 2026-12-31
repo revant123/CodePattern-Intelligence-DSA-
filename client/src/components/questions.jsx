@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import { CalendarCheck, CalendarPlus, Check, ChevronDown, ExternalLink, ListPlus, ListX, Plus } from 'lucide-react';
+import { CalendarCheck, CalendarPlus, Check, ChevronDown, ExternalLink, ListPlus, ListX, Plus, Shuffle } from 'lucide-react';
 import { useApi } from '../api.js';
 import { Checkbox, day, Dialog, DifficultyBadge, EmptyState, FilterDropdown, full, isDone, LEVEL, Load, PERIOD, plural, PRIORITY, PriorityBadge, SearchBar, Snapshot, STATUS, StatusSelector, useAction } from './ui.jsx';
 import { useOverlay } from './overlay.jsx';
@@ -87,6 +87,8 @@ export function QuestionTable({ mode = 'pattern', fixed, sorts, hideStatus, empt
   const active = ['q', 'difficulty', 'priority', ...(hideStatus ? [] : ['status']), ...(mode === 'todo' ? ['topic', 'company'] : [])].filter(get);
   const clear = () => { first.current = true; setText(''); set(Object.fromEntries(active.map(k => [k, '']))); };
   useEffect(() => { if (page && r.data && r.path === path && !r.data.items.length) set({}); }, [r.data]);
+  const o = useOverlay(), open = (r.data?.items ?? []).filter(q => !isDone(q.status));
+  const surprise = () => { const q = open[Math.floor(Math.random() * open.length)]; o.question(q.id, q.title); };
   const go = p => { set({ page: String(p) }); top.current.scrollIntoView(); };
   const head = 'px-3 py-2.5 font-medium';
   return <div ref={top} className="min-w-0 scroll-mt-32">
@@ -95,7 +97,8 @@ export function QuestionTable({ mode = 'pattern', fixed, sorts, hideStatus, empt
       <FilterDropdown label="Priority" any="Any priority" options={PRIORITY} value={get('priority')} onChange={v => set({ priority: v })} />
       {!hideStatus && <FilterDropdown label="Status" any="Any status" options={STATUS} value={get('status')} onChange={v => set({ status: v })} />}
       <FilterDropdown label="Sort" options={Object.fromEntries(sorts.map(s => [s, SORT[s]]))} value={sort} onChange={v => set({ sort: v })} />
-      {active.length > 0 && <button className="btn h-10 border-transparent bg-transparent text-accent" onClick={clear}>Clear filters</button>}</div>
+      {active.length > 0 && <button className="btn h-10 border-transparent bg-transparent text-accent" onClick={clear}>Clear filters</button>}
+      <button className="btn tip-left h-10 sm:ml-auto" disabled={!open.length} data-tip="A random unsolved question from this page" onClick={surprise}><Shuffle size={16} />Pick for me</button></div>
     <Load of={r} rows={8}>{({ total, items, pageSize }) => !items.length
       ? active.length ? <EmptyState title="No questions match these filters" action={<button className="btn" onClick={clear}>Clear filters</button>} /> : empty
       : <><div className={`panel transition-opacity ${r.path === path ? '' : 'opacity-60'}`}><table className="w-full"><thead className="text-left text-sm text-mute"><tr>

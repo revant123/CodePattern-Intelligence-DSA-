@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, NavLink, Outlet, useLocation } from 'react-router';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { Building2, CalendarDays, ChartColumn, History, LayoutDashboard, ListTodo, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Shapes, UserRound } from 'lucide-react';
 import { useApi } from '../api.js';
 import { Combobox, Dialog, LEVEL, plural, TitleSlot, useAction } from './ui.jsx';
+import { Logo } from '../pages/landing.jsx';
 import { OverlayProvider, useOverlay } from './overlay.jsx';
 
 const NAV = [['/', 'Dashboard', LayoutDashboard], ['/todo', 'My To-Do List', ListTodo], ['/patterns', 'Pattern-wise Questions', Shapes], ['/companies', 'Company-wise Questions', Building2],
   ['/planner', 'Weekly Revision Planner', CalendarDays], ['/history', 'Revision History', History], ['/analytics', 'Progress Analytics', ChartColumn], ['/profile', 'My Profile', UserRound]];
 const Avatar = ({ name }) => <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full bg-accent/20 text-sm font-semibold text-accent">{name[0].toUpperCase()}</span>;
-const Logo = () => <svg viewBox="0 0 32 32" className="size-7 shrink-0" aria-hidden><rect width="32" height="32" rx="8" className="fill-accent" /><path d="M9 22v-8M16 22V8M23 22v-5" className="stroke-bg" strokeWidth="4" strokeLinecap="round" /></svg>;
 
 function Sidebar({ user, narrow, onToggle }) {
   const tip = l => narrow ? { 'data-tip': l, 'aria-label': l } : {};
@@ -22,15 +22,18 @@ function Sidebar({ user, narrow, onToggle }) {
 }
 
 function GlobalSearch() {
-  const [text, setText] = useState(''), [q, setQ] = useState(''), o = useOverlay(), input = useRef();
+  const [text, setText] = useState(''), [q, setQ] = useState(''), o = useOverlay(), input = useRef(), go = useNavigate(), companies = useApi('/companies', { fixed: true });
   useEffect(() => { const t = setTimeout(() => setQ(text.trim()), 180); return () => clearTimeout(t); }, [text]);
   useEffect(() => {
-    const key = e => { if (e.key === '/' && !e.target.closest('input,textarea,select,dialog')) { e.preventDefault(); input.current.focus(); } };
+    const key = e => { if (((e.metaKey || e.ctrlKey) && e.key === 'k' && !document.querySelector('dialog[open]')) || (e.key === '/' && !e.target.closest('input,textarea,select,dialog'))) { e.preventDefault(); input.current.focus(); } };
     addEventListener('keydown', key); return () => removeEventListener('keydown', key);
   }, []);
   const path = q ? `/questions?q=${encodeURIComponent(q)}` : null, r = useApi(path), ready = r.path === path && q === text.trim();
-  return <Combobox inputRef={input} label="Search all questions" placeholder="Search all questions, or press /" className="w-full sm:w-80" onText={setText} message={r.error ?? (ready ? 'No question has that title' : 'Searching')}
-    items={(ready || q) && r.data ? r.data.items.slice(0, 8).map(x => ({ key: x.id, label: x.title, hint: `${LEVEL[x.difficulty]}, ${plural(x.company_count, 'company', 'companies')}` })) : []} onPick={i => o.question(i.key, i.label)} />;
+  const has = s => s.toLowerCase().includes(text.trim().toLowerCase());
+  const pages = [...NAV, ['/patterns/sql', 'SQL Questions']].filter(n => has(n[1])).map(([to, l]) => ({ key: to, label: l, hint: 'Page', to }));
+  const firms = (companies.data ?? []).filter(c => has(c.name)).slice(0, 3).map(c => ({ key: '/companies/' + c.slug, label: c.name, hint: `Company, ${c.questions}`, to: '/companies/' + c.slug }));
+  return <Combobox inputRef={input} label="Search questions, companies and pages" placeholder={`Search or jump to (${/Mac|iPhone|iPad/.test(navigator.userAgent) ? '⌘' : 'Ctrl '}K)`} className="w-full sm:w-80" onText={setText} message={r.error ?? (ready ? 'Nothing matches that' : 'Searching')}
+    items={[...firms, ...pages, ...((ready || q) && r.data ? r.data.items.slice(0, 8).map(x => ({ key: x.id, label: x.title, hint: `${LEVEL[x.difficulty]}, ${plural(x.company_count, 'company', 'companies')}` })) : [])]} onPick={i => i.to ? go(i.to) : o.question(i.key, i.label)} />;
 }
 
 function ProfileMenu({ user, onLogout }) {

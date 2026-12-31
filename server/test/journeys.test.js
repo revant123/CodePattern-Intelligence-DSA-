@@ -40,6 +40,15 @@ test('dataset: counts match the source', async () => {
   assert.equal(n.n, 3393);
 });
 
+test('showcase is public and holds dataset facts only', async () => {
+  const visitor = client(), s = await visitor('GET', '/showcase');
+  assert.equal(s.companies.length, 470);
+  assert.deepEqual(s.top[0], { title: 'Two Sum', difficulty: 'EASY', company_count: 110 });
+  assert.equal((await visitor('GET', '/showcase/amazon')).length, 5);
+  assert.deepEqual(await visitor('GET', '/showcase/nobody'), []);
+  await visitor('GET', '/questions', undefined, 401);
+});
+
 test('journey A: Arrays, companies, to-do, solved', async () => {
   const c = await signup('a');
   const { items: [q] } = await c('GET', '/questions?category=DSA&topic=Arrays');

@@ -1,6 +1,6 @@
 import express from 'express';
 import { auth, requireUser } from './auth.js';
-import { bank } from './bank.js';
+import { bank, showcase } from './bank.js';
 import { planner } from './planner.js';
 import { one } from './db.js';
 
@@ -10,6 +10,7 @@ app.disable('x-powered-by');
 app.use(express.json({ limit: '50kb' }), (req, res, next) => { req.body ??= {}; res.set('Cache-Control', 'no-store'); next(); });
 app.get('/api/health', async (req, res) => { await one('SELECT 1'); res.json({ ok: true }); });
 app.use('/api/auth', auth);
+app.use('/api/showcase', showcase);
 app.use('/api', requireUser, bank, planner, (req, res) => res.status(404).json({ error: 'Not found.' }));
 app.use((err, req, res, next) => {
   const status = err.status ?? 500;

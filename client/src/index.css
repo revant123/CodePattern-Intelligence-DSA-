@@ -23,11 +23,11 @@
   .panel { @apply rounded-xl border border-line bg-panel; }
   .field { @apply h-10 w-full rounded-lg border border-line bg-bg px-3 text-[15px] text-ink transition-colors placeholder:text-mute hover:border-mute/50 pointer-coarse:h-11 pointer-coarse:text-base; }
   textarea.field { @apply h-auto py-2; }
-  .btn { @apply inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-lg border border-line bg-panel px-3 text-sm font-medium whitespace-nowrap transition-colors enabled:hover:bg-raised pointer-coarse:h-11; }
+  .btn { @apply inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-lg border border-line bg-panel px-3 text-sm font-medium whitespace-nowrap transition-[color,background-color,scale] enabled:hover:bg-raised enabled:active:scale-97 pointer-coarse:h-11; }
   a.btn { @apply hover:bg-raised; }
   .btn-main { @apply border-accent bg-accent text-bg enabled:hover:bg-accent/85; }
   a.btn-main { @apply hover:bg-accent/85; }
-  .btn-icon { @apply inline-flex size-9 shrink-0 items-center justify-center rounded-lg text-mute transition-colors hover:bg-raised hover:text-ink pointer-coarse:size-11; }
+  .btn-icon { @apply inline-flex size-9 shrink-0 items-center justify-center rounded-lg text-mute transition-[color,background-color,scale] active:scale-92 hover:bg-raised hover:text-ink pointer-coarse:size-11; }
   .tab { @apply inline-flex h-9 shrink-0 items-center gap-2 rounded-lg px-3 text-sm font-medium text-mute transition-colors hover:text-ink pointer-coarse:h-11; }
   .tab-on { @apply bg-raised text-ink; }
   .link { @apply text-accent underline-offset-4 hover:underline; }
