@@ -9,12 +9,16 @@ export const LEVEL = { EASY: 'Easy', MEDIUM: 'Medium', HARD: 'Hard' };
 export const PRIORITY = { high: 'High', medium: 'Medium', low: 'Low' };
 export const OUTCOME = { independent: 'Solved independently', hints: 'Solved with hints', struggling: 'Still struggling' };
 export const PERIOD = { thirty_days: 'Last 30 days', three_months: 'Last 3 months', six_months: 'Last 6 months', more_than_six_months: 'Over 6 months ago', all: 'All-time list only' };
+export const SOURCE = { manual: 'Marked by you', leetcode: 'Verified by LeetCode sync', import: 'From your imported list' };
 export const isDone = s => s === 'solved' || s === 'mastered';
 
 export const day = (d, opts = { day: 'numeric', month: 'short' }) => new Date(d.length === 10 ? d + 'T00:00' : d).toLocaleDateString('en', opts);
 export const full = d => d ? day(d, { day: 'numeric', month: 'short', year: 'numeric' }) : 'Not yet';
 export const addDays = (d, n) => new Date(Date.parse(d) + n * 864e5).toISOString().slice(0, 10);
 export const localToday = () => new Date().toLocaleDateString('en-CA');
+// Rounded down, so 100% always means every question
+export const share = (solved, total) => total ? Math.floor(100 * solved / total) : 0;
+export const shareText = (solved, total) => solved && !share(solved, total) ? '<1%' : share(solved, total) + '%';
 export const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
 
 // --- Page frame: the title is shown in the top bar

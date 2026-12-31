@@ -55,6 +55,15 @@ To use your own PostgreSQL, skip `npm run db` and set `DATABASE_URL`.
 - **Intervals** is matched by title, and grid or union-find traversals are added to **Graphs** (`server/topics.js`). These rows have `source = 'curated'` in `question_topics`.
 - **Priority** comes from the company count: high 10+, medium 3 to 9, low 1 or 2.
 
+## Coverage and LeetCode sync
+
+- **Company coverage** is the user's Solved or Mastered questions in a company's `All` list, divided by that whole list. There is one progress row per user and question, so one solve counts for every company listing it. It is calculated on request (`server/readiness.js`), so nothing can go stale.
+- 47 companies have no `All` list and are not ranked. Ola Cabs is the only one of them with recent lists, which its page shows.
+- **Pattern completion** uses the same rule against every question with the pattern.
+- **LeetCode sync** (`server/leetcode.js`) reads a public profile: totals and the last 20 accepted submissions. LeetCode has no documented public API, so this can stop working without notice. No password or cookie is asked for. Usernames are not proven to belong to the user.
+- Each submission is applied once and never lowers a status. `user_progress.source` records whether a status came from the user, a sync or an imported list.
+- **Import** takes a CSV or a list of links or titles, for solves older than the last 20.
+
 ## Deploy
 
 The live setup uses free plans: Neon (PostgreSQL), Render (API) and Vercel (frontend). Pushing to `main` redeploys the API and the frontend.

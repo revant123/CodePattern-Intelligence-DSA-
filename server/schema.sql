@@ -111,3 +111,35 @@ CREATE TABLE IF NOT EXISTS daily_activity (
   activity_date date NOT NULL,
   UNIQUE (user_id, activity_date, question_id)
 );
+
+-- A company's question bank: its "All" list, or its recent lists for a company that has no "All" list
+CREATE OR REPLACE VIEW company_bank AS
+  SELECT company_id, question_id, (array_agg(frequency_score ORDER BY appearance_period DESC))[1] AS frequency, min(appearance_period) AS period
+  FROM company_questions cq GROUP BY company_id, question_id
+  HAVING bool_or(appearance_period = 'all')
+    OR NOT EXISTS (SELECT 1 FROM company_questions x WHERE x.company_id = cq.company_id AND x.appearance_period = 'all');
+
+-- Where the current status came from
+ALTER TABLE user_progress ADD COLUMN IF NOT EXISTS source text NOT NULL DEFAULT 'manual' CHECK (source IN ('manual','leetcode','import'));
+
+-- Public profiles only: no passwords, cookies or tokens
+CREATE TABLE IF NOT EXISTS user_connected_accounts (
+  user_id           int NOT NULL REFERENCES users ON DELETE CASCADE,
+  provider          text NOT NULL CHECK (provider IN ('leetcode')),
+  external_username text NOT NULL,
+  connection_status text NOT NULL CHECK (connection_status IN ('connected','error')),
+  last_error        text,
+  last_synced_at    timestamptz,
+  solved            jsonb NOT NULL DEFAULT '{}', -- public totals: All, Easy, Medium, Hard
+  PRIMARY KEY (user_id, provider)
+);
+-- Each submission is applied to progress once, so a later sync cannot undo a status the user changed by hand
+CREATE TABLE IF NOT EXISTS external_submission_records (
+  user_id                int NOT NULL REFERENCES users ON DELETE CASCADE,
+  external_submission_id text NOT NULL,
+  external_username      text NOT NULL,
+  question_slug          text NOT NULL,
+  submission_status      text NOT NULL CHECK (submission_status IN ('accepted')),
+  submitted_at           timestamptz NOT NULL,
+  PRIMARY KEY (user_id, external_submission_id)
+);

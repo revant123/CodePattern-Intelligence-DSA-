@@ -2,10 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { CalendarCheck, CalendarPlus, Check, ChevronDown, ExternalLink, ListPlus, ListX, Plus, Shuffle } from 'lucide-react';
 import { useApi } from '../api.js';
-import { Checkbox, day, Dialog, DifficultyBadge, EmptyState, FilterDropdown, full, isDone, LEVEL, Load, PERIOD, plural, PRIORITY, PriorityBadge, SearchBar, Snapshot, STATUS, StatusSelector, useAction } from './ui.jsx';
+import { Checkbox, day, Dialog, DifficultyBadge, EmptyState, FilterDropdown, full, isDone, LEVEL, Load, PERIOD, plural, PRIORITY, PriorityBadge, SearchBar, Snapshot, STATUS, StatusSelector, SOURCE, useAction } from './ui.jsx';
 import { useOverlay } from './overlay.jsx';
 
-const SORT = { companies: 'Most companies', priority: 'Highest priority', frequency: 'Highest frequency', added: 'Recently added', title: 'A to Z', easiest: 'Easiest first', hardest: 'Hardest first' };
+const STATUS_FILTER = { open: 'Unsolved', done: 'Solved or mastered', ...STATUS };
+const SORT = { companies: 'Most companies', priority: 'Highest priority', frequency: 'Highest frequency', improve: 'Best for coverage', added: 'Recently added', title: 'A to Z', easiest: 'Easiest first', hardest: 'Hardest first' };
 
 export function CompanyList({ id }) {
   const r = useApi(`/questions/${id}/companies`, { fixed: true }), [all, setAll] = useState(false);
@@ -33,6 +34,7 @@ export function QuestionDetailPanel({ id, title, onClose }) {
         : <button className="btn" onClick={() => act('PUT', `/questions/${q.id}/list`, undefined, 'Added to your to-do list')}><ListPlus size={16} />Add to to-do</button>}
       {!q.revision && <button className="btn" onClick={() => o.revise(q)}><CalendarPlus size={16} />Add to revision</button>}
       <StatusSelector id={q.id} title={q.title} value={q.status} /></div>
+    {isDone(q.status) && <p className="mt-2 text-sm text-mute">{SOURCE[q.source]}</p>}
     {q.revision && <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line bg-raised p-3"><p>Revision on {full(q.revision.date)}</p>
       <div className="flex flex-wrap gap-2"><button className="btn" onClick={() => o.complete({ ...q.revision, title: q.title })}>Complete</button><button className="btn" onClick={() => o.revise(q)}>Reschedule</button><button className="btn" onClick={() => o.cancelRevision({ id: q.revision.id, title: q.title })}>Cancel</button></div></div>}
     <section className="mt-6 border-t border-line pt-5"><h3 className="mb-2 font-semibold">Your notes</h3><Notes q={q} /></section>
@@ -60,6 +62,7 @@ export function QuestionRow({ q, mode, topic }) {
       : <><td className={`${cell} text-right tabular-nums max-md:hidden`}>{q.company_count}</td><td className={`${cell} max-lg:hidden`}><PriorityBadge value={q.priority} /></td></>}
     <td className={`${cell} max-md:hidden`}><StatusSelector id={q.id} title={q.title} value={q.status} /></td>
     <td className="py-2.5 pr-2 text-right whitespace-nowrap">
+      <a className="btn-icon tip-left max-md:hidden" href={q.leetcode_url} target="_blank" rel="noreferrer" data-tip="Open on LeetCode" aria-label={`Open ${q.title} on LeetCode`}><ExternalLink size={16} /></a>
       <button className={`btn-icon tip-left ${q.revision ? 'text-accent' : ''}`} data-tip={q.revision ? 'Reschedule revision' : 'Add to revision'} aria-label={`${q.revision ? 'Reschedule revision of' : 'Add to revision:'} ${q.title}`} onClick={() => o.revise(q)}>{q.revision ? <CalendarCheck size={17} /> : <CalendarPlus size={17} />}</button>
       {q.in_list ? <button className={`btn-icon tip-left ${mode === 'todo' ? '' : 'text-good'}`} data-tip={mode === 'todo' ? 'Remove from list' : 'In your to-do list. Click to remove'} aria-label={`Remove ${q.title} from to-do`} onClick={() => o.removeFromList(q)}>{mode === 'todo' ? <ListX size={17} /> : <Check size={17} />}</button>
         : <button className="btn-icon tip-left" data-tip="Add to to-do" aria-label={`Add ${q.title} to to-do`} onClick={() => act('PUT', `/questions/${q.id}/list`, undefined, 'Added to your to-do list')}><Plus size={18} /></button>}</td></tr>;
@@ -95,7 +98,7 @@ export function QuestionTable({ mode = 'pattern', fixed, sorts, hideStatus, empt
     <div className="mb-3 flex flex-wrap gap-2"><SearchBar label="Search by title" className="w-full sm:w-52" value={text} onChange={e => setText(e.target.value)} />{children}
       <FilterDropdown label="Difficulty" any="Any difficulty" options={LEVEL} value={get('difficulty')} onChange={v => set({ difficulty: v })} />
       <FilterDropdown label="Priority" any="Any priority" options={PRIORITY} value={get('priority')} onChange={v => set({ priority: v })} />
-      {!hideStatus && <FilterDropdown label="Status" any="Any status" options={STATUS} value={get('status')} onChange={v => set({ status: v })} />}
+      {!hideStatus && <FilterDropdown label="Status" any="Any status" options={STATUS_FILTER} value={get('status')} onChange={v => set({ status: v })} />}
       <FilterDropdown label="Sort" options={Object.fromEntries(sorts.map(s => [s, SORT[s]]))} value={sort} onChange={v => set({ sort: v })} />
       {active.length > 0 && <button className="btn h-10 border-transparent bg-transparent text-accent" onClick={clear}>Clear filters</button>}
       <button className="btn tip-left h-10 sm:ml-auto" disabled={!open.length} data-tip="A random unsolved question from this page" onClick={surprise}><Shuffle size={16} />Pick for me</button></div>

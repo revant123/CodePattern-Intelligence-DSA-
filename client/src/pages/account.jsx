@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { api, useApi } from '../api.js';
 import { Tornado } from '../components/tornado.jsx';
+import { ConnectedAccounts } from '../components/leetcode.jsx';
 import { Logo } from './landing.jsx';
 import { full, Label, Load, Page, plural, useAction, useToast } from '../components/ui.jsx';
 
@@ -51,5 +52,6 @@ export function Profile({ onUser }) {
     <form className="panel space-y-4 p-5" onSubmit={change}><h2>Password</h2><Label text="Current password"><input className="field" name="current" type="password" required autoComplete="current-password" /></Label>
       <Label text="New password (at least 8 characters)"><input className="field" name="password" type="password" required minLength={8} maxLength={200} autoComplete="new-password" /></Label><button className="btn btn-main">Change password</button></form>
     <section className="panel space-y-3 p-5"><h2>Sessions</h2><p className="text-sm text-mute">You are logged in on {plural(u.sessions, 'browser')}, including this one.</p>
-      <button className="btn" disabled={u.sessions < 2} onClick={() => act('POST', '/auth/me/sign-out-others', undefined, 'Other sessions ended')}>Log out everywhere else</button></section></div>}</Load></Page>;
+      <button className="btn" disabled={u.sessions < 2} onClick={() => act('POST', '/auth/me/sign-out-others', undefined, 'Other sessions ended')}>Log out everywhere else</button></section>
+    <ConnectedAccounts /></div>}</Load></Page>;
 }

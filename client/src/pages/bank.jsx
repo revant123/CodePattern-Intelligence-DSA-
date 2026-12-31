@@ -1,7 +1,9 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { TrendingUp } from 'lucide-react';
 import { Link, NavLink, useNavigate, useParams } from 'react-router';
 import { useApi } from '../api.js';
-import { Combobox, EmptyState, isDone, Load, Page, ProgressBar, SearchBar, Snapshot, STATUS } from '../components/ui.jsx';
+import { Combobox, EmptyState, isDone, Load, Page, plural, ProgressBar, SearchBar, Snapshot, STATUS } from '../components/ui.jsx';
+import { CoverageLabel, CoverageNote, Levels, PatternCompletion, Ring } from '../components/coverage.jsx';
 import { PatternSelector, QuestionTable, useFilters } from '../components/questions.jsx';
 
 const SQL_GROUPS = [['Reading rows', 4], ['Grouping', 3], ['Joins', 4], ['Subqueries and sets', 5], ['Window functions and beyond', 5]];
@@ -34,15 +36,27 @@ export function CompanyIndex() {
       <span className="min-w-0 font-medium">{c.name}</span><span className="text-sm text-mute tabular-nums">{c.questions}</span></Link></li>)}</ul>
       : <EmptyState title={`No company matches "${q}"`} action={<button className="btn" onClick={() => setQ('')}>Show all companies</button>} />}</>; }}</Load><Snapshot /></Page>;
 }
+function Coverage({ slug, onImprove }) {
+  const r = useApi(`/readiness/${encodeURIComponent(slug)}`);
+  return <Load of={r} rows={3}>{c => c.total ? <section aria-label="Your coverage" className="panel mb-5 p-5"><div className="flex flex-wrap items-center gap-x-8 gap-y-5"><Ring solved={c.solved} total={c.total} label="Coverage" />
+      <div className="min-w-0 flex-1 basis-72"><div className="flex flex-wrap items-center gap-3"><h2 className="text-xl">{c.solved} of {plural(c.total, 'question')} solved</h2><CoverageLabel {...c} /></div>
+        <p className="mt-1 mb-4 text-mute">{c.total - c.solved} remaining. Ranked {c.rank} of {c.ranked} companies by your coverage.</p><Levels levels={c.levels} /></div>
+      <button className="btn btn-main" disabled={c.solved === c.total} onClick={onImprove}><TrendingUp size={16} />Improve my coverage</button></div><CoverageNote /></section>
+    : <p className="panel mb-5 p-5 text-mute">The dataset has no all-time list for {c.name}, so its coverage cannot be worked out.{' '}Any questions below come from its recent lists.</p>}</Load>;
+}
 export function Company() {
+  const list = useRef();
   const { slug } = useParams(), go = useNavigate(), { get, set } = useFilters(), topics = useApi(`/topics?company=${encodeURIComponent(slug)}`), companies = useApi('/companies', { fixed: true });
-  return <Load of={companies}>{list => { const c = list.find(x => x.slug === slug);
+  return <Load of={companies}>{all => { const c = all.find(x => x.slug === slug);
     if (!c) return <Page title="Company not found"><EmptyState title="This company is not in the dataset" action={<Link className="btn" to="/companies">Choose a company</Link>} /></Page>;
-    return <Page title={c.name} parent={['/companies', 'Company-wise Questions']}>
-      <div className="panel mb-5 grid gap-4 p-4 md:grid-cols-2"><div><p className="mb-1.5 text-sm text-mute">Company</p><Combobox label="Switch company" value={c.name} items={companyItems(list)} onPick={i => go(`/companies/${i.key}`)} /></div>
+    return <Page title={c.name} parent={['/readiness', 'Company Readiness']}>
+      <Coverage key={'coverage-' + slug} slug={slug} onImprove={() => { set({ topic: '', difficulty: '', priority: '', status: 'open', sort: 'improve' }); list.current.scrollIntoView({ block: 'start' }); }} />
+      <div className="mb-5"><PatternCompletion key={'patterns-' + slug} company={slug} compact /></div>
+      <div ref={list} className="panel mb-5 grid scroll-mt-32 gap-4 p-4 sm:scroll-mt-20 md:grid-cols-2"><div><p className="mb-1.5 text-sm text-mute">Company</p><Combobox label="Switch company" value={c.name} items={companyItems(all)} onPick={i => go(`/companies/${i.key}`)} /></div>
         <div><p className="mb-1.5 text-sm text-mute">Pattern</p><Combobox label="Search patterns" placeholder="All patterns. Try Sliding Window or LEFT JOIN" value={get('topic')} message="This company has no questions with that pattern"
           items={topics.data ? [{ key: '', label: 'All patterns', hint: c.questions }, ...topicItems(topics.data)] : []} onPick={i => set({ topic: i.key })} /></div></div>
-      <QuestionTable key={slug} mode="company" fixed={{ company: slug }} sorts={['frequency', 'companies', 'title', 'easiest', 'hardest']} empty={<EmptyState title={`${c.name} has no questions here`} action={<button className="btn" onClick={() => set({ topic: '' })}>Show all patterns</button>} />} /></Page>; }}</Load>;
+      {get('sort') === 'improve' && <p className="mb-3 text-mute">Best next questions for {c.name}: highest company frequency first, then easier ones, then your weakest patterns. Use the plus button to add one to your to-do list.</p>}
+      <QuestionTable key={slug} mode="company" fixed={{ company: slug }} sorts={['frequency', 'improve', 'companies', 'title', 'easiest', 'hardest']} empty={<EmptyState title={`${c.name} has no questions here`} action={<button className="btn" onClick={() => set({ topic: '' })}>Show all patterns</button>} />} /></Page>; }}</Load>;
 }
 
 export function Todo() {

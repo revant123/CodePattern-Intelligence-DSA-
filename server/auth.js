@@ -26,7 +26,7 @@ async function startSession(res, userId) {
 
 // shortcut: counts live in this process, move them to PostgreSQL when running more than one server
 const attempts = new Map();
-function limit(key, max) {
+export function limit(key, max) {
   const now = Date.now();
   if (attempts.size > 10000) for (const [k, v] of attempts) if (v.until < now) attempts.delete(k);
   let a = attempts.get(key);

@@ -25,7 +25,7 @@ planner.put('/questions/:question/status', async (req, res) => {
   await tx(async c => {
     await c.query(`INSERT INTO user_progress AS p (user_id, question_id, status, first_attempted_at, first_solved_at)
       VALUES ($1, $2, $3, CASE WHEN $3 <> 'not_started' THEN now() END, CASE WHEN $3 IN ('solved','mastered') THEN now() END)
-      ON CONFLICT (user_id, question_id) DO UPDATE SET status = $3, updated_at = now(),
+      ON CONFLICT (user_id, question_id) DO UPDATE SET status = $3, source = 'manual', updated_at = now(),
         first_attempted_at = CASE WHEN $3 <> 'not_started' THEN coalesce(p.first_attempted_at, now()) END,
         first_solved_at = CASE WHEN $3 IN ('solved','mastered') THEN coalesce(p.first_solved_at, now()) WHEN $3 <> 'not_started' THEN p.first_solved_at END`, args);
     if (['attempted', 'solved', 'mastered'].includes(status)) await logActivity(c, req.user.id, req.params.question, today(req));
@@ -55,7 +55,7 @@ planner.put('/questions/:question/revision', async (req, res) => {
   await tx(async c => {
     await schedule(c, req.user.id, req.params.question, day, priority, notes);
     await c.query(`INSERT INTO user_progress AS p (user_id, question_id, status) VALUES ($1, $2, 'needs_revision')
-      ON CONFLICT (user_id, question_id) DO UPDATE SET status = 'needs_revision', updated_at = now()
+      ON CONFLICT (user_id, question_id) DO UPDATE SET status = 'needs_revision', source = 'manual', updated_at = now()
       WHERE p.status IN ('not_started', 'attempted')`, [req.user.id, req.params.question]);
   });
   res.json({ ok: true });
@@ -75,7 +75,7 @@ planner.post('/revisions/:id/complete', async (req, res) => {
     await c.query('INSERT INTO revision_history (user_id, question_id, revision_date, outcome, notes) VALUES ($1, $2, $3, $4, $5)',
       [req.user.id, r.question_id, day, outcome, notes]);
     const solved = outcome !== 'struggling';
-    await c.query(`UPDATE user_progress SET updated_at = now(), first_attempted_at = coalesce(first_attempted_at, now()),
+    await c.query(`UPDATE user_progress SET source = 'manual', updated_at = now(), first_attempted_at = coalesce(first_attempted_at, now()),
         status = CASE WHEN NOT $3 THEN 'needs_revision' WHEN status = 'mastered' THEN 'mastered' ELSE 'solved' END,
         first_solved_at = CASE WHEN $3 THEN coalesce(first_solved_at, now()) ELSE first_solved_at END
       WHERE user_id = $1 AND question_id = $2`, [req.user.id, r.question_id, solved]);
@@ -139,7 +139,7 @@ planner.get('/stats', async (req, res) => {
     ...counts, sql, list_status: Object.fromEntries(listed.map(x => [x.status, x.n])), difficulty: ['EASY', 'MEDIUM', 'HARD'].map(d => difficulty.find(x => x.difficulty === d) ?? { difficulty: d, total: 0, completed: 0 }),
     streak: streak(activity.map(a => a.date), day),
     week_done: rev.done_week, week_total: rev.done_week + rev.due_week, week_pct: pct(rev.done_week, rev.done_week + rev.due_week),
-    revisions_done: rev.done, revision_pct: pct(rev.done, rev.done + rev.due),
+    revisions_due: rev.due, revisions_done: rev.done, revision_pct: pct(rev.done, rev.done + rev.due),
     activity: Array.from({ length: 28 }, (_, i) => { const d = addDays(week, i - 21); return { date: d, n: byDay.get(d) ?? 0, future: d > day }; }),
   });
 });

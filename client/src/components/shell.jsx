@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
-import { Building2, CalendarDays, ChartColumn, History, LayoutDashboard, ListTodo, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Shapes, UserRound } from 'lucide-react';
+import { Building2, CalendarDays, ChartColumn, Gauge, History, LayoutDashboard, ListTodo, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Shapes, UserRound } from 'lucide-react';
 import { useApi } from '../api.js';
 import { Combobox, Dialog, LEVEL, plural, TitleSlot, useAction } from './ui.jsx';
 import { Logo } from '../pages/landing.jsx';
 import { OverlayProvider, useOverlay } from './overlay.jsx';
 
-const NAV = [['/', 'Dashboard', LayoutDashboard], ['/todo', 'My To-Do List', ListTodo], ['/patterns', 'Pattern-wise Questions', Shapes], ['/companies', 'Company-wise Questions', Building2],
+const NAV = [['/', 'Dashboard', LayoutDashboard], ['/todo', 'My To-Do List', ListTodo], ['/patterns', 'Pattern-wise Questions', Shapes], ['/companies', 'Company-wise Questions', Building2], ['/readiness', 'Company Readiness', Gauge],
   ['/planner', 'Weekly Revision Planner', CalendarDays], ['/history', 'Revision History', History], ['/analytics', 'Progress Analytics', ChartColumn], ['/profile', 'My Profile', UserRound]];
 const Avatar = ({ name }) => <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full bg-accent/20 text-sm font-semibold text-accent">{name[0].toUpperCase()}</span>;
 

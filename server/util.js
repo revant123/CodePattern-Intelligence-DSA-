@@ -14,7 +14,7 @@ export function date(v) {
 export const addDays = (d, n) => new Date(Date.parse(d) + n * 864e5).toISOString().slice(0, 10);
 export const monday = d => addDays(d, -((new Date(d).getUTCDay() + 6) % 7));
 // The user's calendar day, from the time zone their browser sends
-export function today(req) {
-  try { return new Date().toLocaleDateString('en-CA', { timeZone: req.get('X-Timezone') || 'UTC' }); }
-  catch { return new Date().toISOString().slice(0, 10); }
+export function today(req, at = new Date()) {
+  try { return at.toLocaleDateString('en-CA', { timeZone: req.get('X-Timezone') || 'UTC' }); }
+  catch { return at.toISOString().slice(0, 10); }
 }
