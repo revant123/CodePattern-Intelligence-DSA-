@@ -1,0 +1,62 @@
+# CodePattern Intelligence
+
+Track DSA and SQL interview preparation by pattern and company: question bank, to-do list, revision planner, history and analytics.
+
+- `client/`: React, Vite, Tailwind CSS, React Router, Lucide
+- `server/`: Express REST API, PostgreSQL, the dataset importer
+- `data/`: the [company-wise LeetCode dataset](https://github.com/liquidslr/leetcode-company-wise-problems), one folder per company (not committed)
+
+## Run it locally
+
+Needs Node 22.22 or later. PostgreSQL does not have to be installed: `npm run db` runs a real one from `server/.pgdata`.
+
+```sh
+cd server
+npm install
+cp .env.example .env
+npm run db              # terminal 1, leave running
+npm run db:setup        # terminal 2: create tables, import the dataset
+npm run dev             # terminal 2: API on http://localhost:4000
+
+cd client               # terminal 3
+npm install
+npm run dev             # app on http://localhost:5173
+```
+
+To use your own PostgreSQL, skip `npm run db` and set `DATABASE_URL`.
+
+## Environment variables (`server/.env`)
+
+| Name | Purpose |
+|---|---|
+| `DATABASE_URL` | PostgreSQL connection string |
+| `PORT` | API port, 4000 by default |
+| `APP_URL` | Frontend address, used in password reset links |
+| `RESEND_API_KEY`, `MAIL_FROM` | Reset emails through Resend. Without a key, development prints the link in the server log and production logs an error |
+| `NODE_ENV` | `production` turns on secure cookies |
+
+## Commands (in `server/`)
+
+| Command | What it does |
+|---|---|
+| `npm run migrate` | Creates missing tables. Safe to repeat |
+| `npm run import [folder]` | Imports the dataset, `../data` by default. Safe to repeat: ids stay the same, so user data stays linked |
+| `npm test` | API tests for the main journeys. Needs the database and an imported dataset. Creates its own users and deletes them |
+
+`npm run build` in `client/` creates the production frontend.
+
+## How the data is treated
+
+- **Company count** is the number of companies with the question in their `All` file. It is the main ranking.
+- **Frequency** is each company's own score out of 100, never an interview count.
+- **Latest list** is the most recent period file that has the question. The snapshot is from 1 June 2025.
+- **Acceptance rate** is stored in the CSVs as percent / 10,000 and converted on import.
+- **SQL patterns** are assigned by hand in `server/sql-patterns.js`, because the dataset only has a "Database" tag. No question fits RIGHT JOIN.
+- **Intervals** is matched by title, and grid or union-find traversals are added to **Graphs** (`server/topics.js`). These rows have `source = 'curated'` in `question_topics`.
+- **Priority** comes from the company count: high 10+, medium 3 to 9, low 1 or 2.
+
+## Deploy
+
+1. **Render**: create a Blueprint from `render.yaml`. Set `APP_URL` to the Vercel address, plus the Resend values.
+2. **Dataset**: from your computer, run `DATABASE_URL="<external database URL>" npm run db:setup` in `server/`.
+3. **Vercel**: put the Render address in `client/vercel.json`, then deploy with `client` as the root directory. Vercel forwards `/api` to Render, so the login cookie stays on one domain.

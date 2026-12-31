@@ -1,0 +1,47 @@
+@import "tailwindcss";
+@theme {
+  --font-sans: "Geist", "Inter", system-ui, sans-serif;
+  --color-bg: #101114; --color-side: #141519; --color-panel: #191b20; --color-raised: #20232a; --color-line: #2c2f37;
+  --color-ink: #f5f5f7; --color-mute: #a0a3ad; --color-accent: #8b7cff;
+  --color-good: #38c995; --color-warn: #f0b45b; --color-bad: #f07178;
+  --animate-pop: pop .14s ease-out; --animate-right: from-right .2s ease-out; --animate-left: from-left .2s ease-out;
+  @keyframes pop { from { opacity: 0; transform: translateY(-4px); } }
+  @keyframes from-right { from { transform: translateX(100%); } }
+  @keyframes from-left { from { transform: translateX(-100%); } }
+}
+@layer base {
+  html { color-scheme: dark; }
+  body { @apply bg-bg text-ink font-sans text-[15px] leading-relaxed antialiased; }
+  h1 { @apply text-lg font-semibold; }
+  h2 { @apply text-base font-semibold; }
+  button, select, summary { cursor: pointer; }
+  button:disabled { cursor: default; opacity: .45; }
+  :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+  dialog::backdrop { background: rgb(0 0 0 / .6); }
+}
+@layer components {
+  .panel { @apply rounded-xl border border-line bg-panel; }
+  .field { @apply h-10 w-full rounded-lg border border-line bg-bg px-3 text-[15px] text-ink transition-colors placeholder:text-mute hover:border-mute/50 pointer-coarse:h-11 pointer-coarse:text-base; }
+  textarea.field { @apply h-auto py-2; }
+  .btn { @apply inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-lg border border-line bg-panel px-3 text-sm font-medium whitespace-nowrap transition-colors enabled:hover:bg-raised pointer-coarse:h-11; }
+  a.btn { @apply hover:bg-raised; }
+  .btn-main { @apply border-accent bg-accent text-bg enabled:hover:bg-accent/85; }
+  a.btn-main { @apply hover:bg-accent/85; }
+  .btn-icon { @apply inline-flex size-9 shrink-0 items-center justify-center rounded-lg text-mute transition-colors hover:bg-raised hover:text-ink pointer-coarse:size-11; }
+  .tab { @apply inline-flex h-9 shrink-0 items-center gap-2 rounded-lg px-3 text-sm font-medium text-mute transition-colors hover:text-ink pointer-coarse:h-11; }
+  .tab-on { @apply bg-raised text-ink; }
+  .link { @apply text-accent underline-offset-4 hover:underline; }
+  .badge { @apply inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-[13px] font-medium whitespace-nowrap; }
+  .bar { width: var(--w); transition: width .5s ease-out; @starting-style { width: 0; } }
+}
+@layer utilities {
+  /* Tooltip from data-tip. The control also carries an aria-label. */
+  @media (hover: hover) {
+    [data-tip] { position: relative; }
+    [data-tip]::after { content: attr(data-tip); @apply pointer-events-none absolute bottom-full left-1/2 z-40 mb-1.5 -translate-x-1/2 rounded-md border border-line bg-raised px-2 py-1 text-[13px] font-normal whitespace-nowrap text-ink opacity-0 transition-opacity delay-150; }
+    [data-tip]:hover::after, [data-tip]:focus-visible::after { opacity: 1; }
+    [data-tip].tip-left::after { @apply right-0 left-auto translate-x-0; }
+    [data-tip].tip-side::after { @apply bottom-auto left-full mb-0 ml-2 translate-x-0; }
+  }
+}
+@media (prefers-reduced-motion: reduce) { *, ::after { transition: none !important; animation: none !important; } }
