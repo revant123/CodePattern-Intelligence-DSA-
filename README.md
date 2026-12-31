@@ -57,6 +57,12 @@ To use your own PostgreSQL, skip `npm run db` and set `DATABASE_URL`.
 
 ## Deploy
 
-1. **Render**: create a Blueprint from `render.yaml`. Set `APP_URL` to the Vercel address, plus the Resend values.
-2. **Dataset**: from your computer, run `DATABASE_URL="<external database URL>" npm run db:setup` in `server/`.
-3. **Vercel**: put the Render address in `client/vercel.json`, then deploy with `client` as the root directory. Vercel forwards `/api` to Render, so the login cookie stays on one domain.
+The live setup uses free plans: Neon (PostgreSQL), Render (API) and Vercel (frontend). Pushing to `main` redeploys the API and the frontend.
+
+1. **Neon**: create a project and copy its direct (not pooled) connection string, with `sslmode=verify-full`.
+2. **Dataset**: save it as `DATABASE_URL=...` in `server/.env.neon` (ignored by Git), then in `server/` run
+   `node --env-file=.env.neon migrate.js && node --env-file=.env.neon import.js`.
+3. **Render**: create a Blueprint from `render.yaml` and set `DATABASE_URL`, `APP_URL` (the Vercel address) and the Resend values.
+4. **Vercel**: put the Render address in `client/vercel.json`, then deploy with `client` as the root directory. Vercel forwards `/api` to Render, so the login cookie stays on one domain.
+
+Render's free plan sleeps when idle, so the first request after a quiet spell can take up to a minute.
