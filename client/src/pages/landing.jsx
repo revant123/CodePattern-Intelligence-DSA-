@@ -43,6 +43,11 @@ export function Landing() {
           <p className="mt-8 text-sm text-mute">Drag the storm to spin it. Click a logo to see what that company asks. New words every day.</p></div>
       </section>
 
+      {/* The words are part of the image. Phones show its middle, so they stay readable. */}
+      <section aria-label="Quote" className="mx-auto max-w-5xl px-4 pt-20 sm:px-8"><figure className="relative overflow-hidden rounded-xl"><img src="/quote-korotkevich.webp" width="1672" height="941" loading="lazy" className="aspect-square w-full object-cover sm:aspect-[1672/941]"
+        alt="“I try various [strategies], and one of them is the right one.” “I am no genius. I am simply good at it.”" />
+        <figcaption className="absolute inset-x-0 top-[67%] text-center font-semibold text-bg sm:text-lg lg:text-xl">Gennady Korotkevich</figcaption></figure></section>
+
       <section ref={explore} className="mx-auto grid max-w-7xl scroll-mt-4 gap-x-16 gap-y-8 px-4 py-20 sm:px-8 lg:grid-cols-2">
         <div><h2 className="text-3xl font-semibold tracking-tight text-balance">See what a company asks before it asks you</h2><p className="mt-3 max-w-lg text-mute">Every score comes from that company's own list. 100 means it appears most often there.</p>
           <Combobox label="Search 470 companies" className="mt-6 max-w-md" value={company?.name} items={(r.data?.companies ?? []).map(c => ({ key: c.slug, label: c.name, hint: c.questions }))} message={r.data ? 'No company has that name' : 'Loading companies'} onPick={i => setSlug(i.key)} />
