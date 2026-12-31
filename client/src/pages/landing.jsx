@@ -45,8 +45,7 @@ export function Landing() {
 
       <section aria-label="Quote" className="mx-auto max-w-7xl px-4 pt-20 sm:px-8"><figure className="panel relative grid overflow-hidden md:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="relative z-10 p-6 max-md:-mt-16 sm:p-10 lg:p-14"><blockquote className="space-y-4 text-2xl leading-snug font-semibold tracking-tight text-balance sm:text-3xl lg:text-4xl"><p>“I try various [strategies], and one of them is the right one.”</p><p className="text-accent">“I am no genius. I am simply good at it.”</p></blockquote>
-          <figcaption className="mt-8"><p className="text-lg font-semibold">Gennady Korotkevich</p><p className="text-mute">ICPC World Finals champion, 2013 and 2015</p>
-            <p className="mt-6 text-[13px] text-mute">Photo: <a className="link" href="https://commons.wikimedia.org/wiki/File:Korotkevich_ITMO.jpg">ITMO University</a>, <a className="link" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, cropped and tinted</p></figcaption></div>
+          <figcaption className="mt-8"><p className="text-lg font-semibold">Gennady Korotkevich</p><p className="text-mute">ICPC World Finals champion, 2013 and 2015</p></figcaption></div>
         {/* Greyscale under a purple multiply layer turns the white wall purple, then the edge fades into the panel */}
         <div className="relative isolate max-md:order-first max-md:h-80"><img src="/korotkevich.webp" width="800" height="1000" loading="lazy" alt="Gennady Korotkevich in front of a whiteboard covered in code" className="absolute inset-0 size-full object-cover object-[50%_25%] grayscale" />
           <div aria-hidden className="absolute inset-0 bg-[#6f61e6] mix-blend-multiply" /><div aria-hidden className="absolute inset-0 bg-linear-to-t from-panel to-transparent to-45% md:bg-linear-to-r md:to-60%" /></div></figure></section>
@@ -69,5 +68,6 @@ export function Landing() {
     </main>
     <Credit /></div>;
 }
+// The photo's licence requires its credit on the page that shows it
 export const Credit = () => <footer className="border-t border-line"><div className="mx-auto max-w-7xl space-y-1 px-4 py-6 sm:px-8"><p>© {new Date().getFullYear()} Revant Shukla. Made and owned by Revant Shukla.</p>
-  <p className="max-w-4xl text-[13px] text-mute">Company names and logos belong to their owners, who are not connected with this site. Question data is a <a className="link" href="https://github.com/liquidslr/leetcode-company-wise-problems">public dataset</a> from 1 June 2025, not live interview data.</p></div></footer>;
+  <p className="max-w-4xl text-[13px] text-mute">Company names and logos belong to their owners, who are not connected with this site. Question data is a <a className="link" href="https://github.com/liquidslr/leetcode-company-wise-problems">public dataset</a> from 1 June 2025, not live interview data.{' '}<a className="link" href="https://commons.wikimedia.org/wiki/File:Korotkevich_ITMO.jpg">Photo of Gennady Korotkevich</a> by ITMO University, <a className="link" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, cropped and tinted.</p></div></footer>;
