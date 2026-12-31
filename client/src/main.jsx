@@ -8,6 +8,7 @@ import { Shell } from './components/shell.jsx';
 import { Company, CompanyIndex, Patterns, Todo } from './pages/bank.jsx';
 import { Planner, RevisionHistory } from './pages/planner.jsx';
 import { Analytics, Dashboard } from './pages/progress.jsx';
+import { Compare } from './pages/compare.jsx';
 import { Readiness } from './pages/readiness.jsx';
 import { Landing } from './pages/landing.jsx';
 import { Forgot, Login, Profile, Reset, Signup } from './pages/account.jsx';
@@ -35,7 +36,7 @@ function App() {
     {user ? <Route element={<Shell user={user} onLogout={() => setUser(null)} />}>
       <Route path="/" element={<Dashboard user={user} />} /><Route path="/todo" element={<Todo />} />
       <Route path="/patterns" element={<Patterns category="DSA" />} /><Route path="/patterns/sql" element={<Patterns category="SQL" />} />
-      <Route path="/readiness" element={<Readiness />} /><Route path="/companies" element={<CompanyIndex />} /><Route path="/companies/:slug" element={<Company />} />
+      <Route path="/readiness" element={<Readiness />} /><Route path="/compare" element={<Compare />} /><Route path="/companies" element={<CompanyIndex />} /><Route path="/companies/:slug" element={<Company />} />
       <Route path="/planner" element={<Planner />} /><Route path="/history" element={<RevisionHistory />} />
       <Route path="/analytics" element={<Analytics />} /><Route path="/profile" element={<Profile onUser={setUser} />} />
       {['/login', '/signup', '/forgot'].map(p => <Route key={p} path={p} element={<Continue />} />)}

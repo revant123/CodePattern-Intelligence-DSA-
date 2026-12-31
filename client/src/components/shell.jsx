@@ -31,7 +31,7 @@ function GlobalSearch() {
   }, []);
   const path = q ? `/questions?q=${encodeURIComponent(q)}` : null, r = useApi(path), ready = r.path === path && q === text.trim();
   const has = s => s.toLowerCase().includes(text.trim().toLowerCase());
-  const pages = [...NAV, ['/patterns/sql', 'SQL Questions']].filter(n => has(n[1])).map(([to, l]) => ({ key: to, label: l, hint: 'Page', to }));
+  const pages = [...NAV, ['/patterns/sql', 'SQL Questions'], ['/compare', 'Compare companies']].filter(n => has(n[1])).map(([to, l]) => ({ key: to, label: l, hint: 'Page', to }));
   const firms = (companies.data ?? []).filter(c => has(c.name)).slice(0, 3).map(c => ({ key: '/companies/' + c.slug, label: c.name, hint: `Company, ${c.questions}`, to: '/companies/' + c.slug }));
   return <Combobox inputRef={input} label="Search questions, companies and pages" placeholder={`Search or jump to (${/Mac|iPhone|iPad/.test(navigator.userAgent) ? '⌘' : 'Ctrl '}K)`} className="w-full sm:w-80" onText={setText} message={r.error ?? (ready ? 'Nothing matches that' : 'Searching')}
     items={[...firms, ...pages, ...((ready || q) && r.data ? r.data.items.slice(0, 8).map(x => ({ key: x.id, label: x.title, hint: `${LEVEL[x.difficulty]}, ${plural(x.company_count, 'company', 'companies')}` })) : [])]} onPick={i => i.to ? go(i.to) : o.question(i.key, i.label)} />;

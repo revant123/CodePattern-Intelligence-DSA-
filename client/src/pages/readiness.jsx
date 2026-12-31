@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
+import { Scale } from 'lucide-react';
 import { useApi } from '../api.js';
 import { BarChart, EmptyState, FilterDropdown, LEVEL, Load, Page, SearchBar, Section, shareText, Snapshot } from '../components/ui.jsx';
 import { useFilters } from '../components/questions.jsx';
@@ -10,7 +11,7 @@ const by = { low: (a, b) => a.solved / a.total - b.solved / b.total || b.total -
 
 export function Readiness() {
   const r = useApi('/readiness'), { get, set } = useFilters(), [count, setCount] = useState(50), [q, setQ] = useState(''), sort = SORT[get('sort')] ? get('sort') : 'high';
-  return <Page title="Company Readiness" note="How much of each company's question list you have solved. One solved question counts for every company that lists it."><Load of={r} rows={10}>{all => {
+  return <Page title="Company Readiness" note="How much of each company's question list you have solved. One solved question counts for every company that lists it." action={<Link className="btn" to="/compare"><Scale size={16} />Compare two companies</Link>}><Load of={r} rows={10}>{all => {
     const small = get('size') === 'all', place = c => small ? c.rank_all : c.rank, ranked = all.filter(c => c.total >= (small ? 1 : 20)), none = all.filter(c => !c.total), match = ranked.filter(c => c.name.toLowerCase().includes(q.trim().toLowerCase())), list = by[sort] ? match.sort(by[sort]) : match, cell = 'px-3 py-3 text-right tabular-nums max-md:hidden';
     return <><div className="mb-4 flex flex-wrap gap-2"><SearchBar label={`Search ${ranked.length} companies`} className="w-full sm:w-72" value={q} onChange={e => setQ(e.target.value)} /><FilterDropdown label="Company size" options={{ 20: '20 or more questions', all: 'All companies' }} value={small ? 'all' : '20'} onChange={v => set({ size: v === 'all' ? v : '' })} /><FilterDropdown label="Sort" options={SORT} value={sort} onChange={v => set({ sort: v })} /></div>
       {list.length > 0 && <div className="mb-5"><Section title="Coverage by company" note={`${SORT[sort]}, ${Math.min(12, list.length)} of ${list.length} companies. Select a bar to open the company.`}>

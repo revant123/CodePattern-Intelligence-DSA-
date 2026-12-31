@@ -221,6 +221,30 @@ test('techniques are complete, counted once per question, and open their own lis
   assert.equal(t.overall.Techniques.solved, 1);
 });
 
+test('celebration: a solve is reported once, and a pattern when its last question is solved', async () => {
+  const c = await signup('party'), { items } = await c('GET', `/questions?topic=${enc('Two Heaps')}`), set = (id, status) => c('PUT', `/questions/${id}/status`, { status });
+  assert.deepEqual(await set(items[0].id, 'attempted'), { ok: true, solved: false, finished: [] });
+  for (const q of items.slice(0, -1)) assert.deepEqual(await set(q.id, 'solved'), { ok: true, solved: true, finished: [] });
+  assert.deepEqual(await set(items.at(-1).id, 'solved'), { ok: true, solved: true, finished: ['Two Heaps'] });
+  assert.deepEqual(await set(items.at(-1).id, 'mastered'), { ok: true, solved: false, finished: [] });
+});
+
+test('year calendar: 53 weeks from a Monday, holding only this user\'s days', async () => {
+  const c = await signup('year'), { items } = await c('GET', '/questions'), empty = (await c('GET', '/stats')).year;
+  assert.deepEqual([empty.days, monday(empty.from), addDays(empty.from, 52 * 7)], [[], empty.from, monday(empty.to)]);
+  for (const q of items.slice(0, 3)) await c('PUT', `/questions/${q.id}/status`, { status: 'solved' });
+  await rows(`INSERT INTO daily_activity (user_id, question_id, activity_date) SELECT id, $2, d FROM users, unnest($3::date[]) d WHERE email = $1`, [mail('year'), items[0].id, [empty.from, addDays(empty.from, -1)]]);
+  assert.deepEqual((await c('GET', '/stats')).year.days, [{ date: empty.to, n: 3 }, { date: empty.from, n: 1 }]);
+});
+
+test('comparison: shared questions are the same from both sides and match the raw lists', async () => {
+  const c = await signup('pair'), a = await c('GET', '/questions?company=amazon&also=google'), b = await c('GET', '/questions?company=google&also=amazon');
+  const [{ n }] = await rows(`SELECT count(*)::int n FROM (SELECT question_id FROM company_questions cq JOIN companies c ON c.id = cq.company_id WHERE appearance_period = 'all' AND c.slug IN ('amazon', 'google') GROUP BY 1 HAVING count(*) = 2) x`);
+  assert.ok(n > 0); assert.deepEqual([a.total, b.total], [n, n]);
+  await c('PUT', `/questions/${a.items[0].id}/status`, { status: 'solved' });
+  assert.equal((await c('GET', '/questions?company=google&also=amazon&status=done')).total, 1);
+});
+
 test('recommendations are unsolved, and improve ranks by company frequency, then difficulty', async () => {
   const c = await signup('rec'), { items } = await c('GET', '/questions');
   for (const q of items.slice(0, 5)) await c('PUT', `/questions/${q.id}/status`, { status: 'solved' });

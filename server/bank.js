@@ -76,6 +76,8 @@ bank.get('/questions', async (req, res) => {
       ) g USING (topic_name) WHERE t.topic_name <> 'Database' GROUP BY 1) w ON w.question_id = q.id`;
     extra = ', cq.frequency, cq.period AS company_period';
   }
+  // also: only questions on a second company's all-time list too
+  if (f.also) where.push(`EXISTS (SELECT 1 FROM company_questions x JOIN companies c ON c.id = x.company_id WHERE x.question_id = q.id AND x.appearance_period = 'all' AND c.slug = ${arg(String(f.also))})`);
   if (f.id) where.push(`q.id = ${arg(int(f.id, 'Question'))}`);
   if (f.category) where.push(`q.category = ${arg(pick(f.category, ['DSA', 'SQL'], 'Category'))}`);
   if (f.topic) where.push(`EXISTS (SELECT 1 FROM question_topics t WHERE t.question_id = q.id AND t.topic_name = ${arg(String(f.topic))})`);

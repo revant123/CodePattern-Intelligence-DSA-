@@ -7,6 +7,7 @@ import { dailyLine } from '../daily.js';
 import { byslug } from './landing.jsx';
 import { Tornado } from '../components/tornado.jsx';
 import { LEVEL_TONE as TONE, PatternCompletion, Recommended, TopCompanies } from '../components/coverage.jsx';
+import { YearCalendar } from '../components/calendar.jsx';
 import { LeetCodeCard } from '../components/leetcode.jsx';
 import { RevisionList } from '../components/revision.jsx';
 
@@ -46,6 +47,7 @@ export function Analytics() {
   return <Page title="Progress Analytics"><Load of={stats}>{s => { const tracked = s.difficulty.reduce((a, d) => a + d.total, 0); return <>
     <div className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5"><StatCard icon={CircleCheck} tone="text-good" label="Completed" value={s.completed} detail={tracked ? `${Math.round(100 * s.completed / tracked)}% of ${tracked} tracked` : 'None tracked yet'} />
       <StatCard icon={BookCheck} label="Ever attempted" value={s.ever_attempted} detail={`${s.pending} pending`} /><StatCard icon={Trophy} tone="text-accent" label="Mastered" value={s.mastered} /><StatCard icon={Flame} tone="text-accent" label="Current streak" value={plural(s.streak, 'day')} /><StatCard icon={RotateCcw} label="Revisions done" value={s.revisions_done} /></div>
+    {s.year && <div className="mb-6"><YearCalendar year={s.year} /></div>}
     <div className="grid items-start gap-6 lg:grid-cols-2"><Activity title="Weekly consistency" note="Questions practised each day, over the last four weeks" days={s.activity} />
       <div className="space-y-6"><Difficulty s={s} /><Section title="Revision completion" note="Completed, out of all revisions completed or due so far"><ProgressBar label="Revisions" value={s.revision_pct ?? 0} total={100} detail={percent(s.revision_pct)} tone="bg-good" /></Section></div></div>
     <div className="mt-6"><PatternCompletion /></div></>; }}</Load></Page>;

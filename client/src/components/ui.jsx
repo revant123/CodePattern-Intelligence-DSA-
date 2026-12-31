@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { Link } from 'react-router';
 import { Check, ChevronRight, CircleAlert, CircleCheck, Search, SignalHigh, SignalLow, SignalMedium, X } from 'lucide-react';
 import { api } from '../api.js';
+import { celebrate, origin } from './celebrate.js';
 
 export const STATUS = { not_started: 'Not started', attempted: 'Attempted', solved: 'Solved', needs_revision: 'Needs revision', mastered: 'Mastered' };
 export const LEVEL = { EASY: 'Easy', MEDIUM: 'Medium', HARD: 'Hard' };
@@ -66,7 +67,7 @@ export function BarChart({ label, items, unit = '', min = 1, keep = 'first' }) {
   const hide = keep === 'first' ? 'max-md:nth-[n+7]:hidden' : 'max-md:nth-last-[n+7]:hidden';
   return <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3"><div aria-hidden className="flex h-52 flex-col justify-between text-right text-[13px] leading-none text-mute tabular-nums"><span>{top}{unit}</span><span>0{unit}</span></div>
     <ol aria-label={label} className="flex h-52 items-end gap-1.5 border-b border-line bg-[linear-gradient(var(--color-line)_1px,transparent_1px)] bg-[length:100%_50%] sm:gap-3">{items.map((i, n) => { const Bar = i.to ? Link : 'span'; return <li key={i.key} className={`h-full min-w-0 flex-1 ${hide}`}>
-      <Bar to={i.to} tabIndex={0} aria-label={i.tip} data-tip={i.tip} className={`group flex h-full items-end justify-center ${n >= (keep === 'first' ? 3 : 9) ? 'tip-left' : 'tip-right'}`}>
+      <Bar to={i.to} tabIndex={0} aria-label={i.tip} data-tip={i.tip} className={`group tip-wrap flex h-full items-end justify-center ${n >= (keep === 'first' ? 3 : 9) ? 'tip-left' : 'tip-right'}`}>
         <span className="relative block w-full max-w-12 origin-bottom animate-grow rounded-t bg-accent transition-[height,background-color] duration-500 group-hover:bg-ink" style={{ height: `${100 * i.value / top}%`, animationDelay: n * 35 + 'ms' }}><span className="absolute inset-x-0 bottom-full mb-1 text-center text-[13px] text-ink tabular-nums">{i.text}</span></span></Bar></li>; })}</ol>
     <ol aria-hidden className="col-start-2 mt-2 flex gap-1.5 text-center text-[13px] text-mute sm:gap-3">{items.map(i => <li key={i.key} className={`min-w-0 flex-1 truncate ${hide}`}>{i.label}</li>)}</ol></div>;
 }
@@ -133,7 +134,13 @@ export const useToast = () => useContext(ToastContext);
 export function useAction() { // runs a change, reports the result, returns whether it worked
   const toast = useToast();
   return async (method, path, body, done) => {
-    try { await api(method, path, body); if (done) toast(done); return true; }
+    const from = origin();
+    try {
+      const r = await api(method, path, body), finished = r.finished?.length > 0;
+      if (r.solved) celebrate(from, finished);
+      if (finished) toast(`Pattern finished: ${r.finished.join(', ')}`); else if (done) toast(done);
+      return true;
+    }
     catch (e) { toast(e.message, true); return false; }
   };
 }

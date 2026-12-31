@@ -58,7 +58,7 @@ export function QuestionRow({ q, mode, topic }) {
       <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm text-mute md:hidden"><DifficultyBadge value={q.difficulty} />{company ? <span>Frequency {q.frequency}</span> : <span>{plural(q.company_count, 'company', 'companies')}</span>}
         <span>{company ? PERIOD[q.company_period] : `${PRIORITY[q.priority]} priority`}</span><StatusSelector id={q.id} title={q.title} value={q.status} /></div></td>
     <td className={`${cell} max-md:hidden`}><DifficultyBadge value={q.difficulty} /></td>
-    {company ? <><td className={`${cell} text-sm text-mute max-xl:hidden`}>{[...new Set([topic, ...(q.topics ?? [])])].filter(Boolean).slice(0, 2).join(', ')}</td><td className={`${cell} text-right tabular-nums max-md:hidden`}>{q.frequency}</td><td className={`${cell} text-sm whitespace-nowrap text-mute max-lg:hidden`}>{PERIOD[q.company_period]}</td></>
+    {company ? <><td className={`${cell} text-sm text-mute max-xl:hidden`}>{[...new Set([topic, ...(q.topics ?? [])])].filter(Boolean).slice(0, 2).join(', ')}</td><td className={`${cell} text-right tabular-nums max-md:hidden`}>{q.frequency}</td><td className={`${cell} text-sm text-mute max-lg:hidden`}>{PERIOD[q.company_period]}</td></>
       : <><td className={`${cell} text-right tabular-nums max-md:hidden`}>{q.company_count}</td><td className={`${cell} max-lg:hidden`}><PriorityBadge value={q.priority} /></td></>}
     <td className={`${cell} max-md:hidden`}><StatusSelector id={q.id} title={q.title} value={q.status} /></td>
     <td className="py-2.5 pr-2 text-right whitespace-nowrap">

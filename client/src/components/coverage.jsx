@@ -13,13 +13,13 @@ export function CoverageLabel({ solved, total }) {
 }
 export const CoverageNote = () => <p className="mt-4 max-w-3xl text-[13px] text-mute">Coverage is the share of a company's all-time question list that you have marked Solved or Mastered. It is not a chance of passing an interview.</p>;
 
-export const Meter = ({ solved, total, label, className = '' }) => <div role="progressbar" aria-label={label} aria-valuenow={share(solved, total)} aria-valuemin={0} aria-valuemax={100} aria-valuetext={`${solved} of ${total}`} className={`h-2 overflow-hidden rounded-full bg-raised ${className}`}>
-  <div className="bar h-full rounded-full bg-accent" style={{ '--w': (total ? 100 * solved / total : 0) + '%' }} /></div>;
+export const Meter = ({ solved, total, label, className = '', tone = 'bg-accent' }) => <div role="progressbar" aria-label={label} aria-valuenow={share(solved, total)} aria-valuemin={0} aria-valuemax={100} aria-valuetext={`${solved} of ${total}`} className={`h-2 overflow-hidden rounded-full bg-raised ${className}`}>
+  <div className={`bar h-full rounded-full ${tone}`} style={{ '--w': (total ? 100 * solved / total : 0) + '%' }} /></div>;
 
-export function Ring({ solved, total, label }) {
+export function Ring({ solved, total, label, tone = 'accent' }) {
   return <div role="img" aria-label={`${label}: ${shareText(solved, total)}, ${solved} of ${total}`} className="relative grid size-32 shrink-0 place-items-center">
     <svg viewBox="0 0 100 100" className="absolute inset-0 -rotate-90"><circle cx="50" cy="50" r="44" fill="none" strokeWidth="8" className="stroke-raised" />
-      {solved > 0 && <circle cx="50" cy="50" r="44" fill="none" strokeWidth="8" strokeLinecap="round" pathLength="100" strokeDasharray={`${100 * solved / total} 100`} className="stroke-accent transition-[stroke-dasharray] duration-500" />}</svg>
+      {solved > 0 && <circle cx="50" cy="50" r="44" fill="none" strokeWidth="8" strokeLinecap="round" pathLength="100" strokeDasharray={`${100 * solved / total} 100`} className={`transition-[stroke-dasharray] duration-500 ${tone === 'other' ? 'stroke-other' : 'stroke-accent'}`} />}</svg>
     <span className="text-2xl font-semibold tabular-nums">{shareText(solved, total)}</span></div>;
 }
 export const Levels = ({ levels, className = 'grid gap-4 sm:grid-cols-3' }) => <div className={className}>{Object.entries(LEVEL).map(([k, l]) => <ProgressBar key={k} label={l} value={levels[k][0]} total={levels[k][1]} detail={`${levels[k][0]} of ${levels[k][1]}`} tone={LEVEL_TONE[k]} />)}</div>;
