@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { ArrowRight } from 'lucide-react';
 import { useApi } from '../api.js';
 import { dailyLine } from '../daily.js';
+import { Snow } from '../components/snow.jsx';
 import { Tornado } from '../components/tornado.jsx';
 import { Combobox, DifficultyBadge, Load } from '../components/ui.jsx';
 
@@ -31,7 +32,7 @@ export function Landing() {
   const max = r.data?.top[0].company_count;
   return <div className="overflow-x-clip">
     <header className="absolute inset-x-0 top-0 z-20"><div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-8"><span className="flex items-center gap-2.5 font-semibold"><Logo /><span className="max-sm:sr-only">CodePattern Intelligence</span></span>
-      <nav className="flex gap-2"><Link className="btn border-transparent bg-transparent" to="/login">Log in</Link><Link className="btn" to="/signup">Sign up</Link></nav></div></header>
+      <nav className="flex gap-2"><Snow /><Link className="btn border-transparent bg-transparent" to="/login">Log in</Link><Link className="btn" to="/signup">Sign up</Link></nav></div></header>
     <main>
       <section className="relative grid min-h-[min(100svh,60rem)] place-items-center border-b border-line">
         <Tornado names={names} onPick={pick} clear={words} />

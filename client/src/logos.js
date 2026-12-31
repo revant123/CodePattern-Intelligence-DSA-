@@ -29,3 +29,13 @@ export const LOGOS = {
   "goldman-sachs": null,
   "bloomberg": null
 };
+
+// Brand colours. Brands whose own colour is black or very dark blue are shown in white or a lighter tint, so they stay visible on the dark page.
+// bands: [end of the band from 0 to 1, colour] pairs from left to right. google and microsoft are drawn part by part in tornado.jsx.
+export const COLORS = {
+  adobe: '#ff2a1f', airbnb: '#ff5a5f', amazon: '#ff9900', apple: '#f5f5f7', atlassian: '#2684ff', cisco: '#1ba0d7', ibm: '#4589ff', intel: '#1a8fe3', linkedin: '#2a86dc',
+  mastercard: { bands: [[.39, '#eb001b'], [.61, '#ff5f00'], [1, '#f79e1b']] }, meta: '#0a8bff', netflix: '#e50914', nvidia: '#76b900', oracle: '#f9372b', paypal: '#1d9bdf', salesforce: '#00a1e0',
+  samsung: '#5b7cff', spotify: '#1ed760', tesla: '#e82127', tiktok: { layers: ['#25f4ee', '#fe2c55', '#ffffff'] }, uber: '#f5f5f7', visa: '#5570ff', 'walmart-labs': { bands: [[.79, '#3b9bff'], [1, '#ffc220']] },
+  blackrock: '#f5f5f7', 'goldman-sachs': '#7399c6', bloomberg: '#f5f5f7',
+  google: { ring: ['#4285f4', '#34a853', '#fbbc05', '#ea4335'] }, microsoft: { quarters: ['#f25022', '#7fba00', '#00a4ef', '#ffb900'] },
+};

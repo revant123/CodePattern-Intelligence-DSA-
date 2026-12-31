@@ -1,9 +1,22 @@
 import { useEffect, useRef, useState } from 'react';
 import { Pause, Play } from 'lucide-react';
-import { LOGOS } from '../logos.js';
+import { COLORS, LOGOS } from '../logos.js';
 
 const rand = (a, b) => a + Math.random() * (b - a);
 const shapes = Object.entries(LOGOS).map(([slug, path]) => ({ slug, path: path && new Path2D(path) }));
+
+// Fills one logo on its 24x24 grid in its brand colours
+function paint(c, d) {
+  const k = COLORS[d.slug], part = (x, y, w, h, color) => { c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip(); c.fillStyle = color; c.fill(d.path, 'evenodd'); c.restore(); };
+  if (k.quarters) k.quarters.forEach((color, i) => part(i % 2 * 12, i > 1 ? 12 : 0, 12, 12, color));
+  else if (k.bands) k.bands.forEach(([end, color], i) => { const from = i ? k.bands[i - 1][0] : 0; part(from * 24, 0, (end - from) * 24, 24, color); });
+  else if (k.layers) k.layers.forEach((color, i) => { const o = [-.7, .7, 0][i]; c.translate(o, o); c.fillStyle = color; c.fill(d.path, 'evenodd'); c.translate(-o, -o); });
+  else if (k.ring) {
+    const [blue, green, yellow, red] = k.ring, g = c.createConicGradient(0, 12, 12);
+    for (const [from, to, color] of [[0, .125, blue], [.125, .42, green], [.42, .575, yellow], [.575, 1, red]]) { g.addColorStop(from, color); g.addColorStop(to, color); }
+    c.fillStyle = g; c.fill(d.path, 'evenodd'); part(12, 9.6, 12, 5, blue);
+  } else { c.fillStyle = k; c.fill(d.path, 'evenodd'); }
+}
 
 // Company logos spinning in a funnel. Drag to spin, hover to slow down and name a logo, click to pick it.
 // names: { slug: { name, questions } }. clear: ref to the text that logos should fade behind.
@@ -37,11 +50,10 @@ export function Tornado({ names = {}, onPick, clear, copies = 4, className = '' 
         d.x = axis(d.h) + Math.cos(d.a) * r; d.y = level(d.h) + Math.sin(d.a) * r * .2;
         d.s = unit * (.35 + .65 * d.h) * (.55 + .75 * near) * (1 + d.grow * .35); d.near = near;
         const fade = box ? Math.min(1, Math.max(.12, Math.hypot((d.x - box.x) / box.w, (d.y - box.y) / box.h) ** 3 * .6)) : 1;
-        c.globalAlpha = d === hover ? 1 : (.25 + .65 * near) * fade * Math.max(0, Math.min(1, d.h * 12, (1 - d.h) * 8));
-        c.fillStyle = d === hover ? ACCENT : INK;
+        c.globalAlpha = d === hover ? 1 : (.3 + .7 * near) * fade * Math.max(0, Math.min(1, d.h * 12, (1 - d.h) * 8));
         c.save(); c.translate(d.x, d.y); c.rotate((d.tilt + Math.cos(d.a) * .2) * (1 - d.grow));
-        if (d.path) { c.scale(d.s / 24, d.s / 24); c.translate(-12, -12); c.fill(d.path, 'evenodd'); }
-        else { c.font = `600 ${d.s * .55}px Geist, sans-serif`; c.fillText(name(d), 0, 0); }
+        if (d.path) { c.scale(d.s / 24, d.s / 24); c.translate(-12, -12); paint(c, d); }
+        else { c.fillStyle = COLORS[d.slug]; c.font = `600 ${d.s * .55}px Geist, sans-serif`; c.fillText(name(d), 0, 0); }
         c.restore();
       }
       if (hover) {

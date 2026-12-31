@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { TrendingUp } from 'lucide-react';
 import { Link, NavLink, useNavigate, useParams } from 'react-router';
 import { useApi } from '../api.js';
-import { Combobox, EmptyState, isDone, Load, Page, plural, ProgressBar, SearchBar, Snapshot, STATUS } from '../components/ui.jsx';
+import { BarChart, Combobox, day, EmptyState, isDone, Load, Page, plural, ProgressBar, SearchBar, shareText, Snapshot, STATUS } from '../components/ui.jsx';
 import { CoverageLabel, CoverageNote, Levels, PatternCompletion, Ring } from '../components/coverage.jsx';
 import { PatternSelector, QuestionTable, useFilters } from '../components/questions.jsx';
 
@@ -40,8 +40,10 @@ function Coverage({ slug, onImprove }) {
   const r = useApi(`/readiness/${encodeURIComponent(slug)}`);
   return <Load of={r} rows={3}>{c => c.total ? <section aria-label="Your coverage" className="panel mb-5 p-5"><div className="flex flex-wrap items-center gap-x-8 gap-y-5"><Ring solved={c.solved} total={c.total} label="Coverage" />
       <div className="min-w-0 flex-1 basis-72"><div className="flex flex-wrap items-center gap-3"><h2 className="text-xl">{c.solved} of {plural(c.total, 'question')} solved</h2><CoverageLabel {...c} /></div>
-        <p className="mt-1 mb-4 text-mute">{c.total - c.solved} remaining. Ranked {c.rank} of {c.ranked} companies by your coverage.</p><Levels levels={c.levels} /></div>
-      <button className="btn btn-main" disabled={c.solved === c.total} onClick={onImprove}><TrendingUp size={16} />Improve my coverage</button></div><CoverageNote /></section>
+        <p className="mt-1 mb-4 text-mute">{c.total - c.solved} remaining. Ranked {c.rank} of {c.ranked} {c.total >= 20 ? 'companies with 20 or more questions' : 'companies'} by your coverage.</p><Levels levels={c.levels} /></div>
+      <button className="btn btn-main" disabled={c.solved === c.total} onClick={onImprove}><TrendingUp size={16} />Improve my coverage</button></div>
+      <div className="mt-6 border-t border-line pt-5"><h3 className="font-semibold">Your progress over 12 weeks</h3><p className="mb-6 text-sm text-mute">Questions solved from this company's list, counted at the end of each week. Imported questions count from the day you imported them.</p>
+        <BarChart label={`Questions solved for ${c.name} by week`} min={5} keep="last" items={c.weeks.map(w => ({ key: w.date, label: day(w.date), value: w.solved, text: w.solved, tip: `Week of ${day(w.date)}: ${w.solved} solved, ${shareText(w.solved, c.total)}` }))} /></div><CoverageNote /></section>
     : <p className="panel mb-5 p-5 text-mute">The dataset has no all-time list for {c.name}, so its coverage cannot be worked out.{' '}Any questions below come from its recent lists.</p>}</Load>;
 }
 export function Company() {

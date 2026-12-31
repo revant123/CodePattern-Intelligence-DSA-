@@ -53,7 +53,7 @@ export function PatternCompletion({ company, compact, title = 'Pattern completio
 
 export function TopCompanies() {
   const r = useApi('/readiness?top=5');
-  return <Section title="Company readiness" note="Your five highest by coverage" action={<Link className="link shrink-0 text-sm" to="/readiness">View all companies</Link>}><Load of={r}>{list => list[0].solved === 0 ? <p className="text-mute">Mark a question solved and every company that lists it moves up here.</p>
+  return <Section title="Company readiness" note="Your five highest, among companies with 20 or more questions" action={<Link className="link shrink-0 text-sm" to="/readiness">View all companies</Link>}><Load of={r}>{list => list[0].solved === 0 ? <p className="text-mute">Mark a question solved and every company that lists it moves up here.</p>
     : <ol className="space-y-3">{list.filter(c => c.solved).map(c => <li key={c.slug}><Link to={`/companies/${c.slug}`} className="group block"><span className="mb-1.5 flex justify-between gap-3 text-sm"><span className="min-w-0 truncate font-medium group-hover:text-accent">{c.name}</span><span className="tabular-nums">{shareText(c.solved, c.total)}<span className="ml-2 text-mute">{c.solved}/{c.total}</span></span></span>
       <Meter solved={c.solved} total={c.total} label={c.name} /></Link></li>)}</ol>}</Load></Section>;
 }

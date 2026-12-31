@@ -4,6 +4,7 @@ import { Building2, CalendarDays, ChartColumn, Gauge, History, LayoutDashboard, 
 import { useApi } from '../api.js';
 import { Combobox, Dialog, LEVEL, plural, TitleSlot, useAction } from './ui.jsx';
 import { Logo } from '../pages/landing.jsx';
+import { Snow } from './snow.jsx';
 import { OverlayProvider, useOverlay } from './overlay.jsx';
 
 const NAV = [['/', 'Dashboard', LayoutDashboard], ['/todo', 'My To-Do List', ListTodo], ['/patterns', 'Pattern-wise Questions', Shapes], ['/companies', 'Company-wise Questions', Building2], ['/readiness', 'Company Readiness', Gauge],
@@ -55,6 +56,6 @@ export function Shell({ user, onLogout }) {
     {drawer && <Dialog side="left" title="Menu" onClose={() => setDrawer(false)}><Sidebar user={user} /></Dialog>}
     <div className="min-w-0 flex-1"><header className="sticky top-0 z-10 flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line bg-bg px-4 py-2.5 sm:px-8">
       <button className="btn-icon -ml-2 lg:hidden" aria-label="Open menu" onClick={() => setDrawer(true)}><Menu size={20} /></button>
-      <div ref={setSlot} className="min-w-0 flex-1" /><div className="max-sm:order-last max-sm:w-full"><GlobalSearch /></div><ProfileMenu user={user} onLogout={logout} /></header>
-      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-8"><Outlet /></main></div></div></TitleSlot></OverlayProvider>;
+      <div ref={setSlot} className="min-w-0 flex-1" /><div className="max-sm:order-last max-sm:w-full"><GlobalSearch /></div><Snow /><ProfileMenu user={user} onLogout={logout} /></header>
+      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-8"><div key={pathname} className="animate-page"><Outlet /></div></main></div></div></TitleSlot></OverlayProvider>;
 }

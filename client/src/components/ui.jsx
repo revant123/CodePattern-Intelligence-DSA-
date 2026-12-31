@@ -53,9 +53,23 @@ export function ProgressBar({ label, value, total, detail, tone = 'bg-accent' })
     <div role="progressbar" aria-label={label} aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} className="h-1.5 overflow-hidden rounded-full bg-raised">
       <div className={`bar h-full rounded-full ${tone}`} style={{ '--w': pct + '%' }} /></div></div>;
 }
-export const StatCard = ({ icon: Icon, label, value, detail, tone = 'text-mute' }) => <div className="panel p-4 max-md:last:col-span-2">
+export function StatCard({ icon: Icon, label, value, detail, tone = 'text-mute', to }) {
+  const Box = to ? Link : 'div';
+  return <Box to={to} className={`panel p-4 max-md:last:col-span-2 ${to ? 'transition-[border-color,background-color,translate] duration-200 hover:-translate-y-0.5 hover:border-accent/60 hover:bg-raised active:translate-y-0' : ''}`}>
   <div className="flex items-center justify-between gap-2 text-sm text-mute">{label}<Icon size={17} className={tone} aria-hidden /></div>
-  <p className="mt-1 text-2xl font-semibold tabular-nums">{value}</p>{detail && <p className="text-[13px] text-mute">{detail}</p>}</div>;
+  <p className="mt-1 text-2xl font-semibold tabular-nums">{value}</p>{detail && <p className="text-[13px] text-mute">{detail}</p>}</Box>;
+}
+// Column chart. items: [{ key, label, value, text, tip, to }], first is drawn at the left. Phones show the first or last six.
+const TOPS = [1, 5, 10, 25, 50, 100, 200, 500, 1000, 2500, 5000];
+export function BarChart({ label, items, unit = '', min = 1, keep = 'first' }) {
+  const high = Math.max(min, ...items.map(i => i.value)), top = TOPS.find(t => t >= high) ?? high;
+  const hide = keep === 'first' ? 'max-md:nth-[n+7]:hidden' : 'max-md:nth-last-[n+7]:hidden';
+  return <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3"><div aria-hidden className="flex h-52 flex-col justify-between text-right text-[13px] leading-none text-mute tabular-nums"><span>{top}{unit}</span><span>0{unit}</span></div>
+    <ol aria-label={label} className="flex h-52 items-end gap-1.5 border-b border-line bg-[linear-gradient(var(--color-line)_1px,transparent_1px)] bg-[length:100%_50%] sm:gap-3">{items.map((i, n) => { const Bar = i.to ? Link : 'span'; return <li key={i.key} className={`h-full min-w-0 flex-1 ${hide}`}>
+      <Bar to={i.to} tabIndex={0} aria-label={i.tip} data-tip={i.tip} className={`group flex h-full items-end justify-center ${n >= (keep === 'first' ? 3 : 9) ? 'tip-left' : 'tip-right'}`}>
+        <span className="relative block w-full max-w-12 origin-bottom animate-grow rounded-t bg-accent transition-[height,background-color] duration-500 group-hover:bg-ink" style={{ height: `${100 * i.value / top}%`, animationDelay: n * 35 + 'ms' }}><span className="absolute inset-x-0 bottom-full mb-1 text-center text-[13px] text-ink tabular-nums">{i.text}</span></span></Bar></li>; })}</ol>
+    <ol aria-hidden className="col-start-2 mt-2 flex gap-1.5 text-center text-[13px] text-mute sm:gap-3">{items.map(i => <li key={i.key} className={`min-w-0 flex-1 truncate ${hide}`}>{i.label}</li>)}</ol></div>;
+}
 export const Section = ({ title, note, action, children }) => <section className="panel p-5"><div className="mb-4 flex items-start justify-between gap-3">
   <div><h2>{title}</h2>{note && <p className="text-sm text-mute">{note}</p>}</div>{action}</div>{children}</section>;
 

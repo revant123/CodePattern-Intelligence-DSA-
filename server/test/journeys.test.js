@@ -190,6 +190,11 @@ test('readiness: a question only Amazon lists changes only Amazon, and survives 
   assert.equal(one.total, list.total);
   assert.equal((await c('GET', '/questions?company=amazon&status=open')).total, one.total - 1);
   assert.equal((await c('GET', '/questions?company=amazon&status=done')).items[0].id, q.id);
+  assert.deepEqual([one.weeks.length, one.weeks[10].solved, one.weeks[11].solved], [12, 0, 1]);
+  const all = await c('GET', '/readiness'), large = all.filter(r => r.total >= 20);
+  assert.ok(large.every(r => r.rank >= 1) && all.filter(r => r.total < 20).every(r => r.rank === null) && all.filter(r => r.total).every(r => r.rank_all >= 1));
+  assert.deepEqual([one.rank, one.ranked], [1, large.length]);
+  assert.ok((await c('GET', '/readiness?top=5')).every(r => r.total >= 20));
   await c('GET', '/readiness/nobody', undefined, 404);
 });
 
