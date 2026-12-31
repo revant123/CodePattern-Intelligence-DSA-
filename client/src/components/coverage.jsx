@@ -33,9 +33,9 @@ export function PatternCompletion({ company, compact, title = 'Pattern completio
   const r = useApi('/topics' + (company ? `?company=${encodeURIComponent(company)}` : '')), [picked, setKind] = useState('DSA'), [order, setOrder] = useState('listed'), [all, setAll] = useState(false);
   return <Section title={title} note={company ? "Solved or mastered, out of this company's questions with the pattern" : 'Solved or mastered, out of every question with the pattern'}
     action={compact && !company && <Link className="link shrink-0 text-sm" to="/analytics">Full analytics</Link>}><Load of={r}>{t => {
-    const kinds = ['DSA', 'SQL'].filter(k => t.overall[k]), kind = kinds.includes(picked) ? picked : kinds[0], sum = t.overall[kind];
+    const kinds = ['DSA', 'Techniques', 'SQL'].filter(k => t.overall[k]), kind = kinds.includes(picked) ? picked : kinds[0], sum = t.overall[kind];
     if (!sum) return <p className="text-mute">No questions in the dataset.</p>;
-    const main = (kind === 'SQL' ? t.sql : t.main).filter(x => x.total), more = kind === 'SQL' ? [] : t.other, list = all ? [...main, ...more] : main;
+    const main = { DSA: t.main, Techniques: t.techniques, SQL: t.sql }[kind].filter(x => x.total), more = kind === 'DSA' ? t.other : [], list = all ? [...main, ...more] : main;
     const shown = order === 'listed' ? list : [...list].sort(by[order]);
     const to = name => company ? `/companies/${company}?topic=${encodeURIComponent(name)}` : `/patterns${kind === 'SQL' ? '/sql' : ''}?topic=${encodeURIComponent(name)}`;
     return <><div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-3"><div role="group" aria-label="Question type" className="flex rounded-lg border border-line p-0.5">{kinds.map(k => <button key={k} aria-pressed={k === kind} className={`tab ${k === kind ? 'tab-on' : ''}`} onClick={() => setKind(k)}>{k}</button>)}</div>

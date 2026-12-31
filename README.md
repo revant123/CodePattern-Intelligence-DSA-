@@ -53,6 +53,7 @@ To use your own PostgreSQL, skip `npm run db` and set `DATABASE_URL`.
 - **Acceptance rate** is stored in the CSVs as percent / 10,000 and converted on import.
 - **SQL patterns** are assigned by hand in `server/sql-patterns.js`, because the dataset only has a "Database" tag. No question fits RIGHT JOIN.
 - **Intervals** is matched by title, and grid or union-find traversals are added to **Graphs** (`server/topics.js`). These rows have `source = 'curated'` in `question_topics`.
+- **Interview techniques** (`server/techniques.js`) are 15 short study lists, such as Two Heaps and Cyclic Sort, that the dataset has no tag for. They are based on [these notes](https://github.com/Chanda-Abdul/Several-Coding-Patterns-for-Solving-Data-Structures-and-Algorithms-Problems-during-Interviews) and checked by hand. Only the question lists were used, not the text.
 - **Priority** comes from the company count: high 10+, medium 3 to 9, low 1 or 2.
 
 ## Coverage and LeetCode sync

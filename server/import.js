@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { parse } from 'csv-parse/sync';
 import { pool, tx } from './db.js';
 import { RENAME, curatedTopics } from './topics.js';
+import { TECHNIQUES, techniquesOf } from './techniques.js';
 import { SQL_QUESTIONS } from './sql-patterns.js';
 
 const dir = process.argv[2] ?? new URL('../data', import.meta.url).pathname;
@@ -49,8 +50,10 @@ for (const [slug, q] of questions) {
   q.category = q.topics.includes('Database') || SQL_QUESTIONS.has(slug) ? 'SQL' : 'DSA';
   for (const t of q.topics) addTopic(slug, RENAME[t] ?? t, 'dataset');
   if (q.category === 'SQL' && !SQL_QUESTIONS.has(slug)) unclassified.push(slug);
-  for (const t of q.category === 'SQL' ? SQL_QUESTIONS.get(slug) ?? [] : curatedTopics(q.title, q.topics)) addTopic(slug, t, 'curated');
+  for (const t of q.category === 'SQL' ? SQL_QUESTIONS.get(slug) ?? [] : [...curatedTopics(q.title, q.topics), ...techniquesOf(slug)]) addTopic(slug, t, 'curated');
 }
+const lost = Object.values(TECHNIQUES).flat().filter(s => questions.get(s)?.category !== 'DSA');
+if (lost.length) throw new Error(`techniques.js names questions that are not DSA questions in the dataset: ${lost.join(', ')}`);
 const col = (list, i) => list.map(r => r[i]);
 
 await tx(async c => {

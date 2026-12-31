@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { one, rows } from './db.js';
 import { bad, int, pick } from './util.js';
 import { MAIN_PATTERNS } from './topics.js';
+import { TECHNIQUES } from './techniques.js';
 import { SQL_PATTERNS } from './sql-patterns.js';
 
 export const STATUSES = ['not_started', 'attempted', 'solved', 'needs_revision', 'mastered'];
@@ -33,7 +34,7 @@ bank.get('/companies', async (req, res) => res.json(await rows(COMPANIES)));
 
 // Patterns with question counts and the user's solved counts, optionally for one company
 bank.get('/topics', async (req, res) => {
-  const company = req.query.company ? String(req.query.company) : null;
+  const company = req.query.company ? String(req.query.company) : null, techniques = Object.keys(TECHNIQUES);
   const found = await rows(`SELECT t.topic_name AS name, q.category, count(*)::int total,
       count(*) FILTER (WHERE p.status IN ${DONE})::int solved, ${LEVELS}
     FROM question_topics t JOIN questions q ON q.id = t.question_id
@@ -43,13 +44,18 @@ bank.get('/topics', async (req, res) => {
     GROUP BY 1, 2 ORDER BY total DESC, 1`, [req.user.id, company]);
   const overall = await rows(`SELECT q.category, count(*)::int total, count(*) FILTER (WHERE p.status IN ${DONE})::int solved, ${LEVELS}
     FROM questions q LEFT JOIN user_progress p ON p.question_id = q.id AND p.user_id = $1
-    WHERE $2::text IS NULL OR q.id IN (SELECT question_id FROM company_bank JOIN companies c ON c.id = company_id WHERE c.slug = $2) GROUP BY 1`, [req.user.id, company]);
+    WHERE $2::text IS NULL OR q.id IN (SELECT question_id FROM company_bank JOIN companies c ON c.id = company_id WHERE c.slug = $2) GROUP BY 1
+    UNION ALL SELECT 'Techniques', count(*)::int, count(*) FILTER (WHERE p.status IN ${DONE})::int, ${LEVELS}
+    FROM questions q LEFT JOIN user_progress p ON p.question_id = q.id AND p.user_id = $1
+    WHERE q.id IN (SELECT question_id FROM question_topics WHERE topic_name = ANY($3))
+      AND ($2::text IS NULL OR q.id IN (SELECT question_id FROM company_bank JOIN companies c ON c.id = company_id WHERE c.slug = $2)) HAVING count(*) > 0`, [req.user.id, company, techniques]);
   const get = (category, name) => found.find(t => t.category === category && t.name === name) ?? { name, category, total: 0, solved: 0, levels: { EASY: [0, 0], MEDIUM: [0, 0], HARD: [0, 0] } };
   const dsa = found.filter(t => t.category === 'DSA');
   res.json({
     overall: Object.fromEntries(overall.map(o => [o.category, o])),
     main: MAIN_PATTERNS.map(n => get('DSA', n)),
-    other: dsa.filter(t => !MAIN_PATTERNS.includes(t.name)),
+    techniques: techniques.map(n => get('DSA', n)),
+    other: dsa.filter(t => !MAIN_PATTERNS.includes(t.name) && !techniques.includes(t.name)),
     sql: Object.values(SQL_PATTERNS).map(n => get('SQL', n)),
   });
 });

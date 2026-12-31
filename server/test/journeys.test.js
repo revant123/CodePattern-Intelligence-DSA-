@@ -5,6 +5,7 @@ import { app } from '../app.js';
 import { pool, rows } from '../db.js';
 import { streak } from '../planner.js';
 import { addDays, monday } from '../util.js';
+import { TECHNIQUES } from '../techniques.js';
 import { readList, source } from '../leetcode.js';
 
 const tag = Date.now(), mail = n => `${n}-${tag}@example.test`;
@@ -195,11 +196,24 @@ test('readiness: a question only Amazon lists changes only Amazon, and survives 
 test('pattern completion moves for every pattern of a solved question', async () => {
   const c = await signup('pat'), { items: [q] } = await c('GET', `/questions?category=DSA&topic=${enc('Binary Search')}`);
   await c('PUT', `/questions/${q.id}/status`, { status: 'solved' });
-  const t = await c('GET', '/topics'), all = [...t.main, ...t.other, ...t.sql];
+  const t = await c('GET', '/topics'), all = [...t.main, ...t.techniques, ...t.other, ...t.sql];
   assert.ok(q.topics.length > 1 && q.topics.includes('Binary Search'));
   for (const x of all) assert.equal(x.solved, q.topics.includes(x.name) ? 1 : 0, x.name);
   assert.equal(all.find(x => x.name === 'Binary Search').total, (await c('GET', `/questions?category=DSA&topic=${enc('Binary Search')}`)).total);
   assert.equal(t.overall.DSA.solved, 1); assert.equal(t.overall.DSA.total + t.overall.SQL.total, 3393);
+});
+
+test('techniques are complete, counted once per question, and open their own list', async () => {
+  const c = await signup('tech'), names = Object.keys(TECHNIQUES), slugs = new Set(Object.values(TECHNIQUES).flat());
+  let t = await c('GET', '/topics');
+  assert.deepEqual(t.techniques.map(x => [x.name, x.total]), names.map(n => [n, TECHNIQUES[n].length]));
+  assert.equal(t.overall.Techniques.total, slugs.size);
+  // Missing Number is in two techniques: both move, the overall count moves by one
+  const { items } = await c('GET', `/questions?topic=${enc('Cyclic Sort')}`), q = items.find(x => x.title === 'Missing Number');
+  await c('PUT', `/questions/${q.id}/status`, { status: 'solved' });
+  t = await c('GET', '/topics');
+  assert.deepEqual(t.techniques.filter(x => x.solved).map(x => x.name), ['Cyclic Sort', 'Bitwise XOR']);
+  assert.equal(t.overall.Techniques.solved, 1);
 });
 
 test('recommendations are unsolved, and improve ranks by company frequency, then difficulty', async () => {

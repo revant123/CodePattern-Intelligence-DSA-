@@ -16,17 +16,17 @@ function sqlGroups(sql) {
 }
 
 export function Patterns({ category }) {
-  const { get, set } = useFilters(), r = useApi('/topics'), sql = category === 'SQL', topic = get('topic');
+  const { get, set } = useFilters(), r = useApi('/topics'), sql = category === 'SQL', topic = get('topic'), technique = r.data?.techniques.some(t => t.name === topic);
   return <Page title={topic || (sql ? 'SQL Questions' : 'Pattern-wise Questions')} parent={topic ? [sql ? '/patterns/sql' : '/patterns', sql ? 'SQL Questions' : 'Pattern-wise Questions'] : undefined}
-    note={sql ? 'The dataset only tags these as "Database", so the SQL patterns were assigned by hand from the usual solution.' : topic === 'Intervals' ? 'The dataset has no Intervals topic. These questions were matched by title.' : 'Ranked by how many companies list each question. Select one to see its companies and add notes.'}
+    note={sql ? 'The dataset only tags these as "Database", so the SQL patterns were assigned by hand from the usual solution.' : technique ? 'A short study list for this technique, chosen by hand. Other questions in the bank may use it too.' : topic === 'Intervals' ? 'The dataset has no Intervals topic. These questions were chosen by title.' : 'Ranked by how many companies list each question. Select one to see its companies and add notes.'}
     action={<nav aria-label="Question type" className="flex rounded-lg border border-line p-0.5">{[['/patterns', 'DSA'], ['/patterns/sql', 'SQL']].map(([to, l]) => <NavLink key={to} to={to} end className={({ isActive }) => `tab ${isActive ? 'tab-on' : ''}`}>{l}</NavLink>)}</nav>}>
     <div className="grid items-start gap-x-6 gap-y-3 xl:grid-cols-[15rem_minmax(0,1fr)]">
-      <Load of={r} rows={6}>{t => <PatternSelector key={category} value={topic} onChange={v => set({ topic: v })} allLabel={sql ? 'All SQL questions' : 'All DSA questions'} groups={sql ? sqlGroups(t.sql) : [['Main patterns', t.main], ['Other topics', t.other]]} />}</Load>
+      <Load of={r} rows={6}>{t => <PatternSelector key={category} value={topic} onChange={v => set({ topic: v })} allLabel={sql ? 'All SQL questions' : 'All DSA questions'} groups={sql ? sqlGroups(t.sql) : [['Main patterns', t.main], ['Interview techniques', t.techniques], ['Other topics', t.other]]} />}</Load>
       <QuestionTable key={category} fixed={{ category }} sorts={['companies', 'title', 'easiest', 'hardest']} empty={<EmptyState title="No questions in the dataset use this pattern">Choose another pattern to keep going.</EmptyState>} /></div></Page>;
 }
 
 const companyItems = list => list.map(c => ({ key: c.slug, label: c.name, hint: c.questions }));
-const topicItems = t => [...t.main, ...t.sql, ...t.other].filter(x => x.total).map(x => ({ key: x.name, label: x.name, hint: x.total }));
+const topicItems = t => [...t.main, ...t.techniques, ...t.sql, ...t.other].filter(x => x.total).map(x => ({ key: x.name, label: x.name, hint: x.total }));
 
 export function CompanyIndex() {
   const r = useApi('/companies', { fixed: true }), [q, setQ] = useState('');
