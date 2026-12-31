@@ -81,7 +81,11 @@ bank.get('/questions', async (req, res) => {
   if (f.topic) where.push(`EXISTS (SELECT 1 FROM question_topics t WHERE t.question_id = q.id AND t.topic_name = ${arg(String(f.topic))})`);
   if (f.difficulty) where.push(`q.difficulty = ${arg(pick(f.difficulty, ['EASY', 'MEDIUM', 'HARD'], 'Difficulty'))}`);
   if (f.priority) where.push(`${PRIORITY} = ${arg(pick(f.priority, ['high', 'medium', 'low'], 'Priority'))}`);
-  if (f.status === 'open' || f.status === 'done') where.push(`coalesce(p.status, 'not_started') ${f.status === 'open' ? 'NOT ' : ''}IN ${DONE}`);
+  // NOT EXISTS, because PostgreSQL guesses 1 row for the same test on coalesce() and then rebuilds the company list for every question
+  const none = which => where.push(`NOT EXISTS (SELECT 1 FROM user_progress d WHERE d.question_id = q.id AND d.user_id = $1 AND d.status ${which})`);
+  if (f.status === 'open') none(`IN ${DONE}`);
+  else if (f.status === 'done') where.push(`p.status IN ${DONE}`);
+  else if (f.status === 'not_started') none("<> 'not_started'");
   else if (f.status) where.push(`coalesce(p.status, 'not_started') = ${arg(pick(f.status, STATUSES, 'Status'))}`);
   if (f.q) where.push(`strpos(lower(q.title), lower(${arg(String(f.q).trim().slice(0, 100))})) > 0`);
   if (f.list) where.push('p.in_list');
