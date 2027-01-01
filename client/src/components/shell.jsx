@@ -6,6 +6,7 @@ import { Combobox, Dialog, LEVEL, plural, TitleSlot, useAction } from './ui.jsx'
 import { Logo } from '../pages/landing.jsx';
 import { Snow } from './snow.jsx';
 import { OverlayProvider, useOverlay } from './overlay.jsx';
+import { StopwatchProvider } from './stopwatch.jsx';
 
 const NAV = [['/', 'Dashboard', LayoutDashboard], ['/todo', 'My To-Do List', ListTodo], ['/patterns', 'Pattern-wise Questions', Shapes], ['/companies', 'Company-wise Questions', Building2], ['/readiness', 'Company Readiness', Gauge],
   ['/planner', 'Weekly Revision Planner', CalendarDays], ['/history', 'Revision History', History], ['/analytics', 'Progress Analytics', ChartColumn], ['/profile', 'My Profile', UserRound]];
@@ -51,11 +52,11 @@ export function Shell({ user, onLogout }) {
   useEffect(() => { setDrawer(false); scrollTo(0, 0); }, [pathname]);
   const toggle = () => { setNarrow(!narrow); try { localStorage.setItem('sidebar', narrow ? 'wide' : 'narrow'); } catch { /* the choice just is not remembered */ } };
   const logout = async () => { if (await act('POST', '/auth/logout')) onLogout(); };
-  return <OverlayProvider><TitleSlot value={slot}><div className="flex">
+  return <StopwatchProvider><OverlayProvider><TitleSlot value={slot}><div className="flex">
     <aside className={`sticky top-0 z-20 h-dvh shrink-0 border-r border-line bg-side transition-[width] duration-200 max-lg:hidden ${narrow ? 'w-[4.25rem]' : 'w-64'}`}><Sidebar user={user} narrow={narrow} onToggle={toggle} /></aside>
     {drawer && <Dialog side="left" title="Menu" onClose={() => setDrawer(false)}><Sidebar user={user} /></Dialog>}
     <div className="min-w-0 flex-1"><header className="sticky top-0 z-10 flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line bg-bg px-4 py-2.5 sm:px-8">
       <button className="btn-icon -ml-2 lg:hidden" aria-label="Open menu" onClick={() => setDrawer(true)}><Menu size={20} /></button>
       <div ref={setSlot} className="min-w-0 flex-1" /><div className="max-sm:order-last max-sm:w-full"><GlobalSearch /></div><Snow /><ProfileMenu user={user} onLogout={logout} /></header>
-      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-8"><div key={pathname} className="animate-page"><Outlet /></div></main></div></div></TitleSlot></OverlayProvider>;
+      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-8"><div key={pathname} className="animate-page"><Outlet /></div></main></div></div></TitleSlot></OverlayProvider></StopwatchProvider>;
 }

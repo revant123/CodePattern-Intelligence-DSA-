@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { CalendarDays, Check, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { addDays, Checkbox, day, Dialog, DifficultyBadge, full, Label, localToday, OUTCOME, PRIORITY, StatusSelector, useAction } from './ui.jsx';
 import { useOverlay } from './overlay.jsx';
+import { StopwatchButton } from './stopwatch.jsx';
 
 export function RevisionDialog({ q, onClose }) {
   const act = useAction(), today = localToday(), open = q.revision;
@@ -39,7 +40,7 @@ export function RevisionCard({ r, today }) {
     <div className="min-w-0 flex-1 basis-52"><div className="flex flex-wrap items-center gap-x-2.5 gap-y-1"><button className="text-left font-medium hover:text-accent" onClick={() => o.question(r.question_id, r.title)}>{r.title}</button><DifficultyBadge value={r.difficulty} /></div>
       <p className="text-sm text-mute"><span className={late ? 'text-warn' : ''}>{late ? `Overdue since ${day(r.date)}` : r.date === today ? 'Today' : day(r.date, { weekday: 'short', day: 'numeric', month: 'short' })}</span>, {PRIORITY[r.priority].toLowerCase()} priority</p>
       {r.notes && <p className="mt-0.5 line-clamp-2 text-sm whitespace-pre-wrap">{r.notes}</p>}</div>
-    <div className="flex items-center gap-1 max-sm:pl-11"><StatusSelector id={r.question_id} title={r.title} value={r.status} />
+    <div className="flex items-center gap-1 max-sm:pl-11"><StopwatchButton q={{ id: r.question_id, title: r.title, difficulty: r.difficulty }} /><StatusSelector id={r.question_id} title={r.title} value={r.status} />
       <button className="btn-icon tip-left" data-tip="Reschedule" aria-label={`Reschedule ${r.title}`} onClick={() => o.revise({ id: r.question_id, title: r.title, revision: r })}><CalendarDays size={17} /></button>
       <button className="btn-icon tip-left" data-tip="Cancel revision" aria-label={`Cancel revision of ${r.title}`} onClick={() => o.cancelRevision(r)}><X size={17} /></button></div></li>;
 }

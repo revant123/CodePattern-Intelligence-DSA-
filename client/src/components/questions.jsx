@@ -4,6 +4,7 @@ import { CalendarCheck, CalendarPlus, Check, ChevronDown, ExternalLink, ListPlus
 import { useApi } from '../api.js';
 import { Checkbox, day, Dialog, DifficultyBadge, EmptyState, FilterDropdown, full, isDone, LEVEL, Load, PERIOD, plural, PRIORITY, PriorityBadge, SearchBar, Snapshot, STATUS, StatusSelector, SOURCE, useAction } from './ui.jsx';
 import { useOverlay } from './overlay.jsx';
+import { StopwatchButton } from './stopwatch.jsx';
 
 const STATUS_FILTER = { open: 'Unsolved', done: 'Solved or mastered', ...STATUS };
 const SORT = { companies: 'Most companies', priority: 'Highest priority', frequency: 'Highest frequency', improve: 'Best for coverage', added: 'Recently added', title: 'A to Z', easiest: 'Easiest first', hardest: 'Hardest first' };
@@ -28,7 +29,7 @@ function Notes({ q }) {
 export function QuestionDetailPanel({ id, title, onClose }) {
   const r = useApi(`/questions?id=${id}`), o = useOverlay(), act = useAction();
   return <Dialog side="right" title={title} onClose={onClose}><Load of={r}>{({ items: [q] }) => <>
-    <div className="flex flex-wrap items-center gap-3"><DifficultyBadge value={q.difficulty} /><PriorityBadge value={q.priority} /><span className="text-sm text-mute">{Math.round(q.acceptance_rate)}% acceptance</span></div>
+    <div className="flex flex-wrap items-center gap-3"><DifficultyBadge value={q.difficulty} /><PriorityBadge value={q.priority} /><span className="text-sm text-mute">{Math.round(q.acceptance_rate)}% acceptance</span><StopwatchButton q={q} /></div>
     <div className="mt-5 flex flex-wrap gap-2"><a className="btn btn-main" href={q.leetcode_url} target="_blank" rel="noreferrer">Open on LeetCode<ExternalLink size={15} /></a>
       {q.in_list ? <button className="btn" onClick={() => o.removeFromList(q)}><ListX size={16} />Remove from to-do</button>
         : <button className="btn" onClick={() => act('PUT', `/questions/${q.id}/list`, undefined, 'Added to your to-do list')}><ListPlus size={16} />Add to to-do</button>}
@@ -61,7 +62,7 @@ export function QuestionRow({ q, mode, topic }) {
     {company ? <><td className={`${cell} text-sm text-mute max-xl:hidden`}>{[...new Set([topic, ...(q.topics ?? [])])].filter(Boolean).slice(0, 2).join(', ')}</td><td className={`${cell} text-right tabular-nums max-md:hidden`}>{q.frequency}</td><td className={`${cell} text-sm text-mute max-lg:hidden`}>{PERIOD[q.company_period]}</td></>
       : <><td className={`${cell} text-right tabular-nums max-md:hidden`}>{q.company_count}</td><td className={`${cell} max-lg:hidden`}><PriorityBadge value={q.priority} /></td></>}
     <td className={`${cell} max-md:hidden`}><StatusSelector id={q.id} title={q.title} value={q.status} /></td>
-    <td className="py-2.5 pr-2 text-right whitespace-nowrap">
+    <td className="py-2.5 pr-2 text-right whitespace-nowrap"><StopwatchButton q={q} />
       <a className="btn-icon tip-left max-md:hidden" href={q.leetcode_url} target="_blank" rel="noreferrer" data-tip="Open on LeetCode" aria-label={`Open ${q.title} on LeetCode`}><ExternalLink size={16} /></a>
       <button className={`btn-icon tip-left ${q.revision ? 'text-accent' : ''}`} data-tip={q.revision ? 'Reschedule revision' : 'Add to revision'} aria-label={`${q.revision ? 'Reschedule revision of' : 'Add to revision:'} ${q.title}`} onClick={() => o.revise(q)}>{q.revision ? <CalendarCheck size={17} /> : <CalendarPlus size={17} />}</button>
       {q.in_list ? <button className={`btn-icon tip-left ${mode === 'todo' ? '' : 'text-good'}`} data-tip={mode === 'todo' ? 'Remove from list' : 'In your to-do list. Click to remove'} aria-label={`Remove ${q.title} from to-do`} onClick={() => o.removeFromList(q)}>{mode === 'todo' ? <ListX size={17} /> : <Check size={17} />}</button>

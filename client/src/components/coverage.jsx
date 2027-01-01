@@ -4,6 +4,7 @@ import { Building2, Check, Flame, Plus, Shapes } from 'lucide-react';
 import { useApi } from '../api.js';
 import { DifficultyBadge, EmptyState, LEVEL, Load, plural, ProgressBar, Section, share, shareText, useAction } from './ui.jsx';
 import { useOverlay } from './overlay.jsx';
+import { StopwatchButton } from './stopwatch.jsx';
 
 export const LEVEL_TONE = { EASY: 'bg-good', MEDIUM: 'bg-warn', HARD: 'bg-bad' };
 const LABELS = [[80, 'Strong coverage', 'bg-good/10 text-good'], [60, 'Good coverage', 'bg-good/10 text-good'], [40, 'Developing coverage', 'bg-accent/15 text-ink'], [20, 'Needs improvement', 'bg-warn/10 text-warn'], [0, 'Early preparation', 'bg-raised text-mute']];
@@ -64,7 +65,7 @@ export function Recommended() {
   return <Section title="Recommended questions" note={{ companies: 'The top unsolved question at the companies you have covered least, among those with 20 or more questions', patterns: 'The most listed unsolved question in your least complete patterns', frequent: 'Unsolved questions that the most companies list' }[kind]}>
     <div role="group" aria-label="Recommend by" className="mb-2 flex flex-wrap gap-1">{PICKS.map(([k, l, Icon]) => <button key={k} aria-pressed={k === kind} className={`tab ${k === kind ? 'tab-on' : ''}`} onClick={() => setKind(k)}><Icon size={15} />{l}</button>)}</div>
     <Load of={r}>{data => data[kind].length ? <ul className="divide-y divide-line">{data[kind].map(q => <li key={q.id} className="flex items-center gap-3 py-2.5"><div className="min-w-0 flex-1"><button className="text-left font-medium transition-colors hover:text-accent" onClick={() => o.question(q.id, q.title)}>{q.title}</button>
-        <p className="text-sm text-mute">{q.for ? `${q.for}, ${shareText(q.solved, q.total)} covered` : `Listed by ${plural(q.company_count, 'company', 'companies')}`}</p></div><DifficultyBadge value={q.difficulty} />
+        <p className="text-sm text-mute">{q.for ? `${q.for}, ${shareText(q.solved, q.total)} covered` : `Listed by ${plural(q.company_count, 'company', 'companies')}`}</p></div><DifficultyBadge value={q.difficulty} /><StopwatchButton q={q} />
         {q.in_list ? <span className="grid size-9 place-items-center text-good" role="img" aria-label="In your to-do list"><Check size={17} /></span>
           : <button className="btn-icon tip-left" data-tip="Add to to-do" aria-label={`Add ${q.title} to to-do`} onClick={() => act('PUT', `/questions/${q.id}/list`, undefined, 'Added to your to-do list')}><Plus size={18} /></button>}</li>)}</ul>
       : <EmptyState title="Nothing left to recommend here" />}</Load></Section>;
